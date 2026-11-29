@@ -1,0 +1,1756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gamana | Code-Based Motion Graphics for Explainer Creators</title>
+  <meta name="description" content="Gamana is a code-based motion graphics platform built for talking-head explainer creators." />
+
+  <!-- Google Fonts: DM Sans (Primary Sans + Tabular Numerals) and Instrument Serif (Editorial Accents) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'g-blue-deep': '#06358F',
+            'g-blue': '#0846B5',
+            'g-blue-bright': '#0B4CC0',
+            'g-cream': '#F0DFC1',
+            'g-cream-light': '#F6E9D2',
+            'g-cream-dark': '#E8D5B6',
+            'g-paper': '#FFF8EC',
+            'g-ink': '#073A91',
+            'g-ink-body': '#244175',
+            'g-ink-muted': '#385586',
+            'g-white': '#FFF8EC',
+            'g-white-muted': '#DCE5F3',
+          },
+          fontFamily: {
+            sans: ['"DM Sans"', 'system-ui', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'sans-serif'],
+            serif: ['"Instrument Serif"', 'Georgia', 'serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root {
+      --g-blue-deep: #06358F;
+      --g-blue: #0846B5;
+      --g-blue-bright: #0B4CC0;
+      --g-cream: #F0DFC1;
+      --g-cream-light: #F6E9D2;
+      --g-cream-dark: #E8D5B6;
+      --g-paper: #FFF8EC;
+      --g-ink: #073A91;
+      --g-ink-body: #244175;
+      --g-ink-muted: #385586;
+      --g-white: #FFF8EC;
+      --g-white-muted: #DCE5F3;
+      --g-rule: rgba(7, 58, 145, 0.22);
+      --g-rule-soft: rgba(7, 58, 145, 0.12);
+      --g-rule-on-blue: rgba(255, 248, 236, 0.28);
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--g-cream);
+      color: var(--g-ink-body);
+      font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--g-cream);
+      color: var(--g-ink-body);
+      overflow-x: hidden;
+    }
+
+    /* Typography helpers */
+    .font-editorial {
+      font-family: 'Instrument Serif', Georgia, serif;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .text-balance {
+      text-wrap: balance;
+    }
+
+    .text-pretty {
+      text-wrap: pretty;
+    }
+
+    /* Fluid editorial scales */
+    .hero-wordmark {
+      font-size: clamp(3rem, 6.4vw, 5.75rem);
+      line-height: 0.98;
+      letter-spacing: -0.04em;
+    }
+
+    .section-heading {
+      font-size: clamp(2.125rem, 4.4vw, 3.625rem);
+      line-height: 1.06;
+      letter-spacing: -0.035em;
+    }
+
+    .sub-heading {
+      font-size: clamp(1.75rem, 3.2vw, 2.75rem);
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+    }
+
+    /* Seamless continuous hero container */
+    .hero-section {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      min-height: 520px;
+      background-color: #06358F;
+    }
+
+    @media (min-width: 768px) {
+      .hero-section {
+        min-height: clamp(560px, 86vh, 920px);
+      }
+    }
+
+    .hero-bg-image {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 65%;
+      display: block;
+    }
+
+    .hero-bottom-fade {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 64px;
+      pointer-events: none;
+      background: linear-gradient(to bottom, rgba(240, 223, 193, 0), #F0DFC1);
+    }
+
+    /* Explicit link and focus accessibility */
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--g-blue-bright);
+      outline-offset: 3px;
+      border-radius: 4px;
+    }
+
+    .on-blue :focus-visible {
+      outline-color: var(--g-white);
+    }
+
+    /* Subtle tactile print grain strictly on full-bleed cobalt footer */
+    .cobalt-grain {
+      position: relative;
+      background: linear-gradient(180deg, #06358F 0%, #073FA7 55%, #0846B5 100%);
+    }
+
+    .cobalt-grain::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.08;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-size: 220px 220px;
+      mix-blend-mode: overlay;
+    }
+
+    /* Smooth carousel track */
+    .carousel-track {
+      display: flex;
+      transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    .carousel-slide {
+      flex: 0 0 100%;
+      min-width: 100%;
+    }
+
+    /* Subtle interactive transitions */
+    .code-line-bar,
+    .code-row,
+    .bar-anim {
+      transition: background-color 240ms ease, border-color 240ms ease, height 280ms ease, opacity 240ms ease;
+    }
+
+    /* Reduced motion accessibility */
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+      .carousel-track,
+      .code-line-bar,
+      .code-row,
+      .bar-anim,
+      * {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+
+<body class="bg-g-cream text-g-ink-body selection:bg-g-blue selection:text-g-white">
+
+  <!-- =====================================================================
+       SEAMLESS CONTINUOUS HERO SECTION WITH OVERLAID TRANSPARENT HEADER
+       Single full-bleed hero image from top: 0 to bottom: 0, zero seam
+       ===================================================================== -->
+  <section id="top" aria-label="Gamana introduction" class="hero-section on-blue">
+    <!-- Real Approved Hero Image loaded directly from Google Drive with resilient fallback chain -->
+    <img
+      id="heroImage"
+      src="https://lh3.googleusercontent.com/d/16ePcCrMCmoZyDCJbISPPZpsKSWO5r9WZ=w2400"
+      referrerpolicy="no-referrer"
+      alt="Cobalt blue concentric rings radiating across a warm sandy field beneath a deep cobalt sky"
+      class="hero-bg-image"
+      data-fallback-step="0"
+    />
+
+    <!-- Transparent Minimal Header overlaid directly on top edge of hero image -->
+    <header class="absolute top-0 left-0 right-0 z-20 border-0 bg-transparent">
+      <div class="mx-auto flex h-16 max-w-[1360px] items-center justify-between px-5 sm:h-20 sm:px-8 lg:px-14">
+        <!-- Quiet Gamana wordmark -->
+        <a href="#top" class="inline-flex min-h-[44px] items-center gap-2.5 text-g-white transition-opacity hover:opacity-85" aria-label="Gamana home">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="9.25" stroke="currentColor" stroke-width="1.5" />
+            <path d="M12 6.75A5.25 5.25 0 1 0 17.25 12H12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span class="text-[16px] font-medium tracking-[-0.02em]">Gamana</span>
+        </a>
+
+        <!-- Desktop Navigation Links -->
+        <nav aria-label="Primary navigation" class="hidden items-center gap-7 md:flex">
+          <a href="#why" class="py-2 text-[14px] text-g-white-muted transition-colors hover:text-g-white">Why</a>
+          <a href="#what" class="py-2 text-[14px] text-g-white-muted transition-colors hover:text-g-white">What is Gamana?</a>
+          <a href="#how-it-works" class="py-2 text-[14px] text-g-white-muted transition-colors hover:text-g-white">How it works</a>
+          <a href="#story" class="py-2 text-[14px] text-g-white-muted transition-colors hover:text-g-white">Personal story</a>
+          <a
+            href="https://tally.so/r/jelJB4"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex min-h-[40px] items-center rounded-full bg-g-cream-light px-4 text-[13px] font-medium text-g-blue-deep transition-colors hover:bg-g-white"
+          >
+            Join the Gamana waitlist
+          </a>
+        </nav>
+
+        <!-- Mobile Menu Button (44x44px touch target) -->
+        <button
+          id="mobileMenuBtn"
+          type="button"
+          aria-label="Open navigation menu"
+          aria-expanded="false"
+          aria-controls="mobileMenuDrawer"
+          class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-g-white transition-colors hover:bg-[rgba(255,248,236,0.14)] md:hidden"
+        >
+          <svg id="menuIconOpen" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+            <line x1="4" y1="7" x2="20" y2="7" />
+            <line x1="4" y1="12" x2="20" y2="12" />
+            <line x1="4" y1="17" x2="20" y2="17" />
+          </svg>
+          <svg id="menuIconClose" class="hidden" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+            <line x1="6" y1="6" x2="18" y2="18" />
+            <line x1="18" y1="6" x2="6" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Mobile Dropdown Menu -->
+      <div id="mobileMenuDrawer" class="hidden border-y border-[rgba(255,248,236,0.18)] bg-g-blue-deep/95 px-5 pb-6 pt-3 backdrop-blur-md md:hidden">
+        <nav aria-label="Mobile navigation" class="flex flex-col gap-1">
+          <a href="#why" class="mobile-nav-link flex min-h-[46px] items-center border-b border-[rgba(255,248,236,0.14)] text-[16px] text-g-white-muted hover:text-g-white">Why</a>
+          <a href="#what" class="mobile-nav-link flex min-h-[46px] items-center border-b border-[rgba(255,248,236,0.14)] text-[16px] text-g-white-muted hover:text-g-white">What is Gamana?</a>
+          <a href="#how-it-works" class="mobile-nav-link flex min-h-[46px] items-center border-b border-[rgba(255,248,236,0.14)] text-[16px] text-g-white-muted hover:text-g-white">How it works</a>
+          <a href="#story" class="mobile-nav-link flex min-h-[46px] items-center border-b border-[rgba(255,248,236,0.14)] text-[16px] text-g-white-muted hover:text-g-white">Personal story</a>
+          <a
+            href="https://tally.so/r/jelJB4"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="mobile-nav-link mt-4 inline-flex min-h-[48px] items-center justify-center rounded-full bg-g-cream-light px-6 text-[15px] font-medium text-g-blue-deep"
+          >
+            Join the Gamana waitlist
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Single-Word Display Title overlaid directly in the open cobalt sky of the hero image -->
+    <div class="pointer-events-none absolute inset-x-0 top-[19%] z-10 px-5 text-center sm:top-[20%]">
+      <h1 class="hero-wordmark pointer-events-auto inline-block font-normal text-g-white">Gamana</h1>
+    </div>
+
+    <!-- Subtle short bottom fade bridging the sandy field cleanly into the #F0DFC1 cream page -->
+    <div class="hero-bottom-fade" aria-hidden="true"></div>
+  </section>
+
+  <main>
+
+    <!-- ===================================================================
+         SECTION 1: Why?
+         Asymmetric editorial split on warm cream
+         =================================================================== -->
+    <section id="why" class="w-full bg-g-cream py-20 sm:py-28 lg:py-36">
+      <div class="mx-auto max-w-[1360px] px-5 sm:px-8 lg:px-14">
+        <div class="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
+          <div class="min-w-0 lg:col-span-5">
+            <div class="lg:sticky lg:top-12">
+              <h2 class="section-heading font-normal text-g-ink text-balance">Why?</h2>
+              <div class="mt-6 h-[2px] w-12 bg-g-ink/70" aria-hidden="true"></div>
+            </div>
+          </div>
+
+          <div class="min-w-0 max-w-[60ch] space-y-6 text-[17px] leading-[1.68] text-g-ink-body text-pretty sm:text-[18px] lg:col-span-7">
+            <p>
+              I always wanted to make educational YouTube videos. I love researching, and I love telling a good story. The problem was simple: I am terrible at video editing. I spent hours editing one video and it still looked basic. Every time I had to hit publish, it felt heavy.
+            </p>
+            <p>
+              To fix that, I tried using Claude. Then I realized most creators want better visuals, not a $20 to $200 monthly AI bill. Talking-head creators should not need a big budget or a pro editor just to get clean motion graphics. I wanted that for my own videos, so I decided to build the platform.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SECTION 2: What is Gamana?
+         Centered editorial chapter statement with thin cobalt rules
+         =================================================================== -->
+    <section id="what" class="w-full bg-g-cream">
+      <div class="mx-auto max-w-[1360px] px-5 sm:px-8 lg:px-14">
+        <div class="border-y border-[var(--g-rule)] py-20 text-center sm:py-28 lg:py-36">
+          <div class="mx-auto max-w-[740px]">
+            <div class="mb-6 flex justify-center text-g-ink" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                <path d="M10 1.5L11.9 8.1L18.5 10L11.9 11.9L10 18.5L8.1 11.9L1.5 10L8.1 8.1L10 1.5Z" fill="currentColor" />
+              </svg>
+            </div>
+            <h2 class="section-heading font-normal text-g-ink text-balance">What is Gamana?</h2>
+            <p class="mt-8 text-[20px] leading-[1.48] text-g-ink text-pretty sm:text-[23px]">
+              Gamana is a code-based motion graphics platform built for talking-head explainer creators.
+            </p>
+            <p class="mx-auto mt-5 max-w-[58ch] text-[16px] leading-[1.68] text-g-ink-body text-pretty sm:text-[18px]">
+              You upload a time-stamped transcript of your script. Gamana generates motion graphics synced to the exact second of your voiceover, with proven built-in styles or custom styles you can tweak easily in one workspace.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SECTION 3: Why use Gamana instead of using AI models directly?
+         + But...how? (Interactive Two-Up Editorial Visual Comparison)
+         =================================================================== -->
+    <section id="why-gamana" class="w-full bg-g-cream py-20 sm:py-28 lg:py-36">
+      <div class="mx-auto max-w-[1360px] px-5 sm:px-8 lg:px-14">
+        <!-- Editorial Intro -->
+        <div class="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
+          <div class="min-w-0 lg:col-span-6">
+            <h2 class="section-heading font-normal text-g-ink text-balance">
+              Why use Gamana instead of using AI models directly?
+            </h2>
+          </div>
+          <div class="flex min-w-0 items-end lg:col-span-6">
+            <p class="max-w-[54ch] text-[17px] leading-[1.65] text-g-ink-body text-pretty sm:text-[19px]">
+              We run on the same AI models underneath, yet we save you both time and money. You get cleaner motion graphics at a lower price than using Claude directly.
+            </p>
+          </div>
+        </div>
+
+        <!-- Sub-chapter: But...how? -->
+        <div class="mt-16 border-t border-[var(--g-rule)] pt-14 sm:mt-24 sm:pt-20">
+          <div class="mb-12 flex flex-col gap-3 sm:mb-16">
+            <h3 class="sub-heading font-normal text-g-ink">But...how?</h3>
+            <p class="text-[17px] text-g-ink-muted sm:text-[18px]">Two reasons:</p>
+          </div>
+
+          <!-- Two-Up Interactive Visual Comparison -->
+          <div class="grid grid-cols-1 gap-14 lg:grid-cols-2 lg:gap-12">
+
+            <!-- LEFT PANEL: Surgical updates, not full rewrites -->
+            <div class="flex min-w-0 flex-col">
+              <p class="max-w-[56ch] text-[16px] leading-[1.68] text-g-ink-body text-pretty sm:text-[17px]">
+                1. Surgical updates, not full rewrites. When you want to change something in your video, we do not regenerate all 1,000 lines of code from scratch. We only update the exact lines that need to change.
+              </p>
+
+              <div class="mt-6 flex-1 rounded-[18px] border border-[var(--g-rule)] bg-g-paper p-5 sm:p-7">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--g-rule-soft)] pb-4">
+                  <span class="font-editorial text-[22px] leading-none text-g-ink">Code update scope</span>
+                  <div role="group" aria-label="Code update mode comparison" class="inline-flex flex-wrap rounded-full border border-[var(--g-rule)] bg-g-cream-light p-1">
+                    <button
+                      id="modeFullBtn"
+                      type="button"
+                      aria-pressed="false"
+                      class="min-h-[36px] rounded-full px-3 text-[12.5px] font-medium text-g-ink-muted transition-colors hover:text-g-ink sm:px-3.5 sm:text-[13px]"
+                    >
+                      Traditional AI Rewrite
+                    </button>
+                    <button
+                      id="modeSurgicalBtn"
+                      type="button"
+                      aria-pressed="true"
+                      class="min-h-[36px] rounded-full bg-g-blue px-3 text-[12.5px] font-medium text-g-white transition-colors sm:px-3.5 sm:text-[13px]"
+                    >
+                      Gamana Surgical Update
+                    </button>
+                  </div>
+                </div>
+
+                <!-- 8 strictly left-aligned code lines in DM Sans tabular-nums -->
+                <div class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-[1fr_auto] sm:items-center">
+                  <div id="codeLinesContainer" class="space-y-2 tabular-nums">
+                    <div class="code-row flex items-center gap-4 rounded-lg border border-transparent px-3 py-1.5" data-line="1">
+                      <span class="w-4 text-right text-[13px] text-g-ink-muted">1</span>
+                      <div class="code-line-bar h-2 w-[78%] rounded-full bg-g-ink/20"></div>
+                    </div>
+                    <div class="code-row flex items-center gap-4 rounded-lg border border-transparent px-3 py-1.5" data-line="2">
+                      <span class="w-4 text-right text-[13px] text-g-ink-muted">2</span>
+                      <div class="code-line-bar h-2 w-[54%] rounded-full bg-g-ink/20"></div>
+                    </div>
+                    <div class="code-row flex items-center gap-4 rounded-lg border border-transparent px-3 py-1.5" data-line="3">
+                      <span class="w-4 text-right text-[13px] text-g-ink-muted">3</span>
+                      <div class="code-line-bar h-2 w-[68%] rounded-full bg-g-ink/20"></div>
+                    </div>
+                    <div class="code-row flex items-center gap-4 rounded-lg border border-g-blue/35 bg-g-blue/10 px-3 py-1.5" data-line="4">
+                      <span class="w-4 text-right text-[13px] font-medium text-g-ink">4</span>
+                      <div class="code-line-bar h-2 w-[62%] rounded-full bg-g-blue"></div>
+                    </div>
+                    <div class="code-row flex items-center gap-4 rounded-lg border border-g-blue/35 bg-g-blue/10 px-3 py-1.5" data-line="5">
+                      <span class="w-4 text-right text-[13px] font-medium text-g-ink">5</span>
+                      <div class="code-line-bar h-2 w-[84%] rounded-full bg-g-blue"></div>
+                    </div>
+                    <div class="code-row flex items-center gap-4 rounded-lg border border-transparent px-3 py-1.5" data-line="6">
+                      <span class="w-4 text-right text-[13px] text-g-ink-muted">6</span>
+                      <div class="code-line-bar h-2 w-[58%] rounded-full bg-g-ink/20"></div>
+                    </div>
+                    <div class="code-row flex items-center gap-4 rounded-lg border border-transparent px-3 py-1.5" data-line="7">
+                      <span class="w-4 text-right text-[13px] text-g-ink-muted">7</span>
+                      <div class="code-line-bar h-2 w-[74%] rounded-full bg-g-ink/20"></div>
+                    </div>
+                    <div class="code-row flex items-center gap-4 rounded-lg border border-transparent px-3 py-1.5" data-line="8">
+                      <span class="w-4 text-right text-[13px] text-g-ink-muted">8</span>
+                      <div class="code-line-bar h-2 w-[66%] rounded-full bg-g-ink/20"></div>
+                    </div>
+                  </div>
+
+                  <!-- Callout note -->
+                  <div class="flex items-center gap-2.5 sm:max-w-[164px]">
+                    <svg width="14" height="54" viewBox="0 0 14 54" fill="none" class="hidden shrink-0 text-g-blue sm:block" aria-hidden="true">
+                      <path d="M1 2C6 2 7 5 7 10V21C7 24.5 9.5 27 13 27C9.5 27 7 29.5 7 33V44C7 49 6 52 1 52" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                    </svg>
+                    <p id="codeUpdateCaption" class="rounded-lg border border-[var(--g-rule)] bg-g-cream-light px-3 py-2 text-[13px] leading-[1.4] text-g-ink">
+                      Only lines 4 and 5 updated
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- RIGHT PANEL: Economies of scale / Reusable Motion Templates -->
+            <div class="flex min-w-0 flex-col">
+              <p class="max-w-[56ch] text-[16px] leading-[1.68] text-g-ink-body text-pretty sm:text-[17px]">
+                2. Economies of scale. In the long run, we will generate minimal code using AI models. We will learn from what has already been built and rely on reusable code templates that we just tweak. Quality stays the same, while costs drop sharply.
+              </p>
+
+              <div class="mt-6 flex flex-1 flex-col rounded-[18px] border border-[var(--g-rule)] bg-g-paper p-5 sm:p-7">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--g-rule-soft)] pb-4">
+                  <span class="font-editorial text-[22px] leading-none text-g-ink">Reusable Motion Templates</span>
+                  <div role="tablist" aria-label="Reusable motion templates" class="inline-flex flex-wrap gap-1.5">
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected="true"
+                      data-template="arc"
+                      class="template-tab min-h-[36px] rounded-full bg-g-blue px-3.5 text-[13px] font-medium text-g-white transition-colors"
+                    >
+                      Timeline Arc
+                    </button>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected="false"
+                      data-template="metric"
+                      class="template-tab min-h-[36px] rounded-full border border-[var(--g-rule)] bg-g-cream-light px-3.5 text-[13px] font-medium text-g-ink-muted transition-colors hover:text-g-ink"
+                    >
+                      Metric Callout
+                    </button>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected="false"
+                      data-template="bar"
+                      class="template-tab min-h-[36px] rounded-full border border-[var(--g-rule)] bg-g-cream-light px-3.5 text-[13px] font-medium text-g-ink-muted transition-colors hover:text-g-ink"
+                    >
+                      Bar Comparison
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Modular Preview Stage -->
+                <div class="mt-5 flex flex-1 flex-col justify-between rounded-xl border border-[var(--g-rule-soft)] bg-g-cream-light/70 p-4 sm:p-5">
+                  <div class="flex flex-wrap items-center justify-between gap-2 text-[12px] text-g-ink-muted">
+                    <span id="templateBadge">Template 01: Timeline Arc</span>
+                    <span>Tweak text, values, and colors</span>
+                  </div>
+
+                  <div class="my-4 flex min-h-[190px] w-full items-center justify-center">
+
+                    <!-- TEMPLATE 1: TIMELINE ARC (Exact mathematical Bezier coordinates: M 45 104 Q 180 14 315 104) -->
+                    <svg id="tplViewArc" viewBox="0 0 360 154" class="h-auto w-full max-w-[360px]" role="img" aria-label="Timeline arc template showing 2016, Launch, Adoption, and Scale aligned along an arc">
+                      <!-- Horizontal baseline -->
+                      <path d="M 45 104 L 315 104" fill="none" stroke="#073A91" stroke-opacity="0.24" stroke-width="1.5" />
+                      <!-- Quadratic Bezier arc -->
+                      <path d="M 45 104 Q 180 14 315 104" fill="none" stroke="#0846B5" stroke-width="2" stroke-dasharray="5 5" stroke-linecap="round" />
+
+                      <!-- Node 1: 2016 at t=0 -> (45, 104) -->
+                      <circle cx="45" cy="104" r="7" fill="#F6E9D2" stroke="#0846B5" stroke-width="2.25" />
+                      <text x="45" y="132" text-anchor="middle" fill="#385586" font-family="DM Sans, sans-serif" font-size="12" font-weight="500">2016</text>
+
+                      <!-- Node 2: Launch at t=1/3 -> exact (135, 64) -->
+                      <circle cx="135" cy="64" r="7" fill="#F6E9D2" stroke="#0846B5" stroke-width="2.25" />
+                      <text x="135" y="42" text-anchor="middle" fill="#385586" font-family="DM Sans, sans-serif" font-size="12" font-weight="500">Launch</text>
+
+                      <!-- Node 3: Adoption at t=2/3 -> exact (225, 64) -->
+                      <circle cx="225" cy="64" r="7" fill="#0846B5" />
+                      <text x="225" y="42" text-anchor="middle" fill="#073A91" font-family="DM Sans, sans-serif" font-size="12" font-weight="600">Adoption</text>
+
+                      <!-- Node 4: Scale at t=1 -> (315, 104) -->
+                      <circle cx="315" cy="104" r="7" fill="#06358F" />
+                      <text x="315" y="132" text-anchor="middle" fill="#073A91" font-family="DM Sans, sans-serif" font-size="12" font-weight="600">Scale</text>
+                    </svg>
+
+                    <!-- TEMPLATE 2: METRIC CALLOUT (Clean responsive HTML/Flex card with generous inner padding) -->
+                    <div id="tplViewMetric" class="hidden w-full max-w-[340px]">
+                      <div class="flex w-full items-center gap-5 rounded-2xl border border-[var(--g-rule)] bg-g-paper px-7 py-6">
+                        <svg width="68" height="68" viewBox="0 0 68 68" class="shrink-0" role="img" aria-label="Progress ring indicator">
+                          <circle cx="34" cy="34" r="26" fill="none" stroke="#073A91" stroke-opacity="0.16" stroke-width="5.5" />
+                          <circle cx="34" cy="34" r="26" fill="none" stroke="#0846B5" stroke-width="5.5" stroke-dasharray="128 164" stroke-linecap="round" transform="rotate(-90 34 34)" />
+                        </svg>
+                        <div class="min-w-0 flex-1">
+                          <div class="text-[28px] font-medium leading-tight tracking-[-0.02em] text-g-blue-deep tabular-nums">12.4B</div>
+                          <p class="mt-1.5 text-[13.5px] leading-[1.35] text-g-ink-muted">
+                            Monthly transactions adapted
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- TEMPLATE 3: BAR COMPARISON (Clean cobalt vertical bars with generous padding) -->
+                    <div id="tplViewBar" class="hidden w-full max-w-[340px] px-3 py-2">
+                      <div class="flex h-[140px] items-end justify-between gap-4 border-b border-[var(--g-rule)] px-4 pb-2">
+                        <div class="flex flex-1 flex-col items-center gap-2">
+                          <div class="bar-anim w-full max-w-[42px] rounded-t-md bg-g-blue/35" style="height: 44px;"></div>
+                        </div>
+                        <div class="flex flex-1 flex-col items-center gap-2">
+                          <div class="bar-anim w-full max-w-[42px] rounded-t-md bg-g-blue/55" style="height: 68px;"></div>
+                        </div>
+                        <div class="flex flex-1 flex-col items-center gap-2">
+                          <div class="bar-anim w-full max-w-[42px] rounded-t-md bg-g-blue/80" style="height: 94px;"></div>
+                        </div>
+                        <div class="flex flex-1 flex-col items-center gap-2">
+                          <div class="bar-anim w-full max-w-[42px] rounded-t-md bg-g-blue-deep" style="height: 120px;"></div>
+                        </div>
+                      </div>
+                      <div class="mt-2.5 flex justify-between px-4 text-[12px] text-g-ink-muted tabular-nums">
+                        <span class="flex-1 text-center">Q1</span>
+                        <span class="flex-1 text-center">Q2</span>
+                        <span class="flex-1 text-center">Q3</span>
+                        <span class="flex-1 text-center font-semibold text-g-ink">Q4</span>
+                      </div>
+                    </div>
+
+                  </div>
+
+                  <p class="border-t border-[var(--g-rule-soft)] pt-3 text-[13px] text-g-ink-muted">
+                    One reusable template, adapted for each script
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Closing Paragraph for Section 3 -->
+          <div class="mt-16 border-t border-[var(--g-rule)] pt-12 sm:mt-20 sm:pt-14">
+            <p class="max-w-[64ch] text-[17px] leading-[1.7] text-g-ink-body text-pretty sm:text-[19px]">
+              Think of Gamana as Higgsfield AI, but for motion graphics. We do not train AI models. We sit on top of them, guiding the models so creators get real motion graphics instead of messy outputs. With built-in controls and presets, you get clean results in far fewer tries than starting from a blank chat box.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SECTION 4: How it works
+         Connected 4-step editorial workflow with strict product accuracy
+         =================================================================== -->
+    <section id="how-it-works" class="w-full border-t border-[var(--g-rule)] bg-g-cream py-20 sm:py-28 lg:py-36">
+      <div class="mx-auto max-w-[1360px] px-5 sm:px-8 lg:px-14">
+        <div class="max-w-[680px]">
+          <h2 class="section-heading font-normal text-g-ink">How it works</h2>
+        </div>
+
+        <!-- Preliminary Prerequisite OUTSIDE Gamana -->
+        <div class="mt-10 rounded-2xl border border-dashed border-[var(--g-rule)] bg-g-cream-light/70 px-5 py-4 sm:mt-12 sm:px-6 sm:py-5">
+          <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+            <span class="text-[12px] font-medium uppercase tracking-[0.06em] text-g-ink-muted">
+              Before Gamana (outside the platform)
+            </span>
+            <div class="flex flex-wrap items-center gap-2 text-[13px] text-g-ink sm:gap-3 sm:text-[14px]">
+              <span class="rounded-full border border-[var(--g-rule)] bg-g-paper px-3.5 py-1.5">Cleaned-up 144p cut</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="text-g-ink-muted" aria-hidden="true">
+                <line x1="5" y1="12" x2="19" y2="12" />
+                <polyline points="12 5 19 12 12 19" />
+              </svg>
+              <span class="rounded-full border border-[var(--g-rule)] bg-g-paper px-3.5 py-1.5">Any free AI model</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="text-g-ink-muted" aria-hidden="true">
+                <line x1="5" y1="12" x2="19" y2="12" />
+                <polyline points="12 5 19 12 12 19" />
+              </svg>
+              <span class="rounded-full bg-g-blue px-3.5 py-1.5 font-medium text-g-white">script_timestamps.txt</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Connected 4-Step Vertical Guide Journey -->
+        <div class="relative mt-12 sm:mt-16">
+          <!-- Continuous hairline vertical path -->
+          <div class="pointer-events-none absolute top-4 bottom-4 left-[15px] w-px bg-[var(--g-rule)] sm:left-[19px]" aria-hidden="true"></div>
+
+          <div class="space-y-16 sm:space-y-20">
+
+            <!-- STEP 1: Upload timestamped .txt transcript -->
+            <div class="relative pl-11 sm:pl-16">
+              <div class="absolute top-0 left-0 flex h-8 w-8 items-center justify-center rounded-full border border-g-ink bg-g-cream text-[13px] font-medium text-g-ink tabular-nums sm:h-10 sm:w-10 sm:text-[14px]">
+                01
+              </div>
+              <div class="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-12">
+                <div class="min-w-0 lg:col-span-5">
+                  <p class="text-[17px] leading-[1.68] text-g-ink-body text-pretty sm:text-[18px]">
+                    Upload your time-stamped transcript. That is just your script with exact timestamps. Most video editors generate this automatically nowadays. For better accuracy, export your cleaned-up cut in 144p and drop it into any free AI model to get the file.
+                  </p>
+                </div>
+
+                <!-- Step 1 Visual: .txt file preview ONLY -->
+                <div class="min-w-0 lg:col-span-7">
+                  <div class="rounded-[18px] border border-[var(--g-rule)] bg-g-paper p-5 sm:p-6">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--g-rule-soft)] pb-3.5">
+                      <div class="flex items-center gap-2.5 text-g-ink">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                          <polyline points="14 2 14 8 20 8" />
+                          <line x1="8" y1="13" x2="16" y2="13" />
+                          <line x1="8" y1="17" x2="13" y2="17" />
+                        </svg>
+                        <span class="text-[14px] font-medium">transcript.txt</span>
+                      </div>
+                      <span class="rounded-full bg-g-cream-light px-3 py-1 text-[12px] text-g-ink-muted">Timestamped .txt file only</span>
+                    </div>
+
+                    <div class="mt-4 space-y-2.5 text-[14px] leading-[1.55] tabular-nums sm:text-[15px]">
+                      <div class="flex gap-4">
+                        <span class="shrink-0 font-medium text-g-ink">00:00</span>
+                        <span class="text-g-ink-body">What is UPI? Today, let us break it down.</span>
+                      </div>
+                      <div class="flex gap-4">
+                        <span class="shrink-0 font-medium text-g-ink">00:14</span>
+                        <span class="text-g-ink-body">It started as a simple idea to unify payments...</span>
+                      </div>
+                      <div class="flex gap-4">
+                        <span class="shrink-0 font-medium text-g-ink">00:38</span>
+                        <span class="text-g-ink-body">But the real turning point happened next...</span>
+                      </div>
+                      <div class="flex gap-4">
+                        <span class="shrink-0 font-medium text-g-ink">01:12</span>
+                        <span class="text-g-ink-body">Within a few years, it scaled nationwide...</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- STEP 2: Select ONE section at a time (Interactive) -->
+            <div class="relative pl-11 sm:pl-16">
+              <div class="absolute top-0 left-0 flex h-8 w-8 items-center justify-center rounded-full border border-g-ink bg-g-cream text-[13px] font-medium text-g-ink tabular-nums sm:h-10 sm:w-10 sm:text-[14px]">
+                02
+              </div>
+              <div class="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-12">
+                <div class="min-w-0 lg:col-span-5">
+                  <p class="text-[17px] leading-[1.68] text-g-ink-body text-pretty sm:text-[18px]">
+                    Select the section. Right after you upload it, Gamana lists every explainer part that needs motion graphics. Pick any section from the list, or add your own if it is not there.
+                  </p>
+                </div>
+
+                <!-- Step 2 Interactive Visual: Single-selection list (Text titles & timestamps ONLY) -->
+                <div class="min-w-0 lg:col-span-7">
+                  <div class="rounded-[18px] border border-[var(--g-rule)] bg-g-paper p-5 sm:p-6">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--g-rule-soft)] pb-3.5">
+                      <span class="text-[14px] font-medium text-g-ink">Detected explainer sections</span>
+                      <span class="text-[12px] text-g-ink-muted">One section at a time</span>
+                    </div>
+
+                    <div id="sectionList" role="radiogroup" aria-label="Detected explainer sections" class="mt-4 space-y-2">
+                      <!-- Rendered via JS -->
+                    </div>
+
+                    <!-- Add your own section control -->
+                    <div class="mt-4 border-t border-[var(--g-rule-soft)] pt-3.5">
+                      <button
+                        id="toggleAddSectionBtn"
+                        type="button"
+                        class="inline-flex min-h-[44px] items-center gap-2 text-[13px] font-medium text-g-ink transition-opacity hover:opacity-75"
+                      >
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+                          <line x1="12" y1="5" x2="12" y2="19" />
+                          <line x1="5" y1="12" x2="19" y2="12" />
+                        </svg>
+                        <span>Add section</span>
+                      </button>
+
+                      <form id="addSectionForm" class="mt-2 hidden flex-col gap-2.5 sm:flex-row">
+                        <input
+                          id="customSectionTitle"
+                          type="text"
+                          placeholder="Section title (e.g. Market dominance)"
+                          aria-label="Custom section title"
+                          class="min-h-[44px] min-w-0 flex-1 rounded-lg border border-[var(--g-rule)] bg-g-cream-light/50 px-3.5 text-[14px] text-g-ink placeholder:text-g-ink-muted/80"
+                        />
+                        <input
+                          id="customSectionTime"
+                          type="text"
+                          placeholder="01:47 - 02:10"
+                          aria-label="Custom section timestamp range"
+                          class="min-h-[44px] w-full rounded-lg border border-[var(--g-rule)] bg-g-cream-light/50 px-3.5 text-[14px] text-g-ink tabular-nums placeholder:text-g-ink-muted/80 sm:w-36"
+                        />
+                        <button
+                          type="submit"
+                          class="min-h-[44px] shrink-0 rounded-lg bg-g-blue px-4 text-[13px] font-medium text-g-white transition-opacity hover:opacity-90"
+                        >
+                          Add
+                        </button>
+                      </form>
+                      <p id="addSectionError" class="mt-2 hidden text-[12px] text-g-ink"></p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- STEP 3: Choose a proven style or describe a new one (Interactive) -->
+            <div class="relative pl-11 sm:pl-16">
+              <div class="absolute top-0 left-0 flex h-8 w-8 items-center justify-center rounded-full border border-g-ink bg-g-cream text-[13px] font-medium text-g-ink tabular-nums sm:h-10 sm:w-10 sm:text-[14px]">
+                03
+              </div>
+              <div class="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-12">
+                <div class="min-w-0 lg:col-span-5">
+                  <p class="text-[17px] leading-[1.68] text-g-ink-body text-pretty sm:text-[18px]">
+                    Choose a proven style. Gamana immediately shows you pre-made motion graphic styles, including the names of YouTube channels that use them, such as Vox and Johnny Harris. Pick one of those styles, or describe a new one.
+                  </p>
+                </div>
+
+                <!-- Step 3 Interactive Visual: Built-in styles + Custom direction input -->
+                <div class="min-w-0 lg:col-span-7">
+                  <div class="rounded-[18px] border border-[var(--g-rule)] bg-g-paper p-5 sm:p-6">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--g-rule-soft)] pb-3.5">
+                      <span class="text-[14px] font-medium text-g-ink">Visual direction</span>
+                      <span class="text-[12px] text-g-ink-muted">Built-in presets or custom style</span>
+                    </div>
+
+                    <div role="radiogroup" aria-label="Built-in motion graphic styles" class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                      <!-- Preset 1: Vox -->
+                      <button
+                        type="button"
+                        role="radio"
+                        aria-checked="true"
+                        data-style="Vox"
+                        class="style-option flex flex-col items-start rounded-xl border border-g-blue bg-g-blue/[0.06] p-3.5 text-left transition-colors"
+                      >
+                        <div class="mb-3 flex h-16 w-full items-center justify-center rounded-lg bg-g-cream-light">
+                          <svg viewBox="0 0 120 56" class="h-full w-full p-2" aria-hidden="true">
+                            <rect x="12" y="30" width="14" height="18" rx="2" fill="#0846B5" fill-opacity="0.45" />
+                            <rect x="32" y="20" width="14" height="28" rx="2" fill="#0846B5" fill-opacity="0.7" />
+                            <rect x="52" y="10" width="14" height="38" rx="2" fill="#06358F" />
+                            <line x1="78" y1="18" x2="108" y2="18" stroke="#073A91" stroke-width="2" />
+                            <line x1="78" y1="28" x2="100" y2="28" stroke="#073A91" stroke-opacity="0.45" stroke-width="1.5" />
+                            <line x1="78" y1="36" x2="94" y2="36" stroke="#073A91" stroke-opacity="0.45" stroke-width="1.5" />
+                          </svg>
+                        </div>
+                        <span class="text-[14px] font-medium text-g-ink">Vox</span>
+                        <span class="mt-0.5 text-[12px] text-g-ink-muted">Editorial data visuals</span>
+                      </button>
+
+                      <!-- Preset 2: Johnny Harris -->
+                      <button
+                        type="button"
+                        role="radio"
+                        aria-checked="false"
+                        data-style="Johnny Harris"
+                        class="style-option flex flex-col items-start rounded-xl border border-[var(--g-rule)] bg-g-cream-light/35 p-3.5 text-left transition-colors hover:border-g-ink/50"
+                      >
+                        <div class="mb-3 flex h-16 w-full items-center justify-center rounded-lg bg-g-cream-light">
+                          <svg viewBox="0 0 120 56" class="h-full w-full p-2" aria-hidden="true">
+                            <path d="M12 42 Q 44 10, 74 28 T 108 14" fill="none" stroke="#06358F" stroke-width="2" stroke-dasharray="4 3" />
+                            <circle cx="12" cy="42" r="3.5" fill="#0846B5" />
+                            <circle cx="62" cy="24" r="3.5" fill="#F6E9D2" stroke="#06358F" stroke-width="1.75" />
+                            <circle cx="108" cy="14" r="4" fill="#06358F" />
+                            <line x1="12" y1="48" x2="108" y2="48" stroke="#073A91" stroke-opacity="0.2" stroke-width="1" />
+                          </svg>
+                        </div>
+                        <span class="text-[14px] font-medium text-g-ink">Johnny Harris</span>
+                        <span class="mt-0.5 text-[12px] text-g-ink-muted">Story-driven maps and arcs</span>
+                      </button>
+
+                      <!-- Preset 3: Minimal Editorial -->
+                      <button
+                        type="button"
+                        role="radio"
+                        aria-checked="false"
+                        data-style="Minimal Editorial"
+                        class="style-option flex flex-col items-start rounded-xl border border-[var(--g-rule)] bg-g-cream-light/35 p-3.5 text-left transition-colors hover:border-g-ink/50"
+                      >
+                        <div class="mb-3 flex h-16 w-full items-center justify-center rounded-lg bg-g-cream-light">
+                          <svg viewBox="0 0 120 56" class="h-full w-full p-2" aria-hidden="true">
+                            <rect x="16" y="10" width="44" height="16" rx="3" fill="#0846B5" fill-opacity="0.22" />
+                            <rect x="44" y="22" width="58" height="22" rx="3" fill="#0846B5" />
+                            <line x1="54" y1="33" x2="90" y2="33" stroke="#FFF8EC" stroke-width="2" stroke-linecap="round" />
+                          </svg>
+                        </div>
+                        <span class="text-[14px] font-medium text-g-ink">Minimal Editorial</span>
+                        <span class="mt-0.5 text-[12px] text-g-ink-muted">Clean typographic cards</span>
+                      </button>
+                    </div>
+
+                    <!-- Custom style direction input -->
+                    <div class="mt-4">
+                      <label for="customStyleInput" class="block text-[12px] font-medium text-g-ink-muted">
+                        Or describe a new style...
+                      </label>
+                      <input
+                        id="customStyleInput"
+                        type="text"
+                        placeholder="e.g. Clean line diagrams with bold cobalt callouts"
+                        class="mt-1.5 min-h-[44px] w-full rounded-xl border border-[var(--g-rule)] bg-g-cream-light/50 px-4 text-[14px] text-g-ink placeholder:text-g-ink-muted/80"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- STEP 4: Get synced individual clip (ONLY Edit and Download Clip buttons) -->
+            <div class="relative pl-11 sm:pl-16">
+              <div class="absolute top-0 left-0 flex h-8 w-8 items-center justify-center rounded-full border border-g-ink bg-g-cream text-[13px] font-medium text-g-ink tabular-nums sm:h-10 sm:w-10 sm:text-[14px]">
+                04
+              </div>
+              <div class="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-12">
+                <div class="min-w-0 lg:col-span-5">
+                  <p class="text-[17px] leading-[1.68] text-g-ink-body text-pretty sm:text-[18px]">
+                    Get your synced clip, and tweak if needed. In a few seconds, you get a motion graphic synced to the exact second of your voiceover, with sound design already built in. Need changes? Tweak whatever you want.
+                  </p>
+                </div>
+
+                <!-- Step 4 Interactive Visual: Single generated clip synced to Step 2 + Step 3 -->
+                <div class="min-w-0 lg:col-span-7">
+                  <div class="rounded-[18px] border border-[var(--g-rule)] bg-g-paper p-5 sm:p-6">
+                    <!-- Selected section & timestamp metadata -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--g-rule-soft)] pb-3.5">
+                      <div class="min-w-0">
+                        <span id="clipSectionTitle" class="block truncate text-[15px] font-medium text-g-ink">The Origin Story</span>
+                        <span id="clipStyleMeta" class="text-[12px] text-g-ink-muted">Style: Vox</span>
+                      </div>
+                      <span id="clipTimestampBadge" class="rounded-full border border-[var(--g-rule)] bg-g-cream-light px-3 py-1 text-[12px] font-medium text-g-ink tabular-nums">
+                        00:14 - 00:38
+                      </span>
+                    </div>
+
+                    <!-- Clean 16:9 Motion Graphic Stage (No audio waveform or voiceover track inside Gamana) -->
+                    <div class="mt-4 flex aspect-[16/9] w-full flex-col justify-between rounded-xl border border-[var(--g-rule)] bg-g-blue-deep p-5 text-g-white sm:p-6">
+                      <div class="flex items-center justify-between gap-2 text-[12px]">
+                        <span id="clipStyleBadgeStage" class="rounded-full border border-[rgba(255,248,236,0.3)] px-2.5 py-0.5 text-g-white-muted">
+                          Vox
+                        </span>
+                        <span class="opacity-85">Sound design built in</span>
+                      </div>
+
+                      <div class="my-auto py-2">
+                        <p id="clipStageCaption" class="font-editorial text-[26px] leading-[1.1] sm:text-[34px]">
+                          The Origin Story
+                        </p>
+                        <div class="mt-3.5 flex items-end gap-2.5">
+                          <div class="h-6 w-8 rounded-t bg-g-cream-light/45"></div>
+                          <div class="h-10 w-8 rounded-t bg-g-cream-light/70"></div>
+                          <div class="h-14 w-8 rounded-t bg-g-cream-light"></div>
+                        </div>
+                      </div>
+
+                      <div class="flex items-center justify-between text-[12px] tabular-nums opacity-85">
+                        <span id="clipRangeBottom">Synced: 00:14 to 00:38</span>
+                        <span>Individual clip</span>
+                      </div>
+                    </div>
+
+                    <!-- ONLY TWO BUTTONS: Edit (no-op) and Download Clip -->
+                    <div class="mt-4 flex flex-wrap items-center justify-end gap-3">
+                      <span id="downloadFeedback" class="mr-auto text-[13px] font-medium text-g-ink" aria-live="polite"></span>
+
+                      <button
+                        type="button"
+                        class="inline-flex min-h-[44px] items-center justify-center rounded-full border border-g-ink bg-g-paper px-6 text-[13.5px] font-medium text-g-ink transition-colors hover:bg-g-cream-light/60"
+                      >
+                        Edit
+                      </button>
+
+                      <button
+                        id="downloadClipBtn"
+                        type="button"
+                        class="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-g-blue px-6 text-[13.5px] font-medium text-g-white transition-opacity hover:opacity-90"
+                      >
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                          <polyline points="7 10 12 15 17 10" />
+                          <line x1="12" y1="15" x2="12" y2="3" />
+                        </svg>
+                        <span>Download Clip</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Concluding Strip AFTER Gamana: Creator's Normal Video Editor -->
+        <div class="mt-14 rounded-2xl border border-[var(--g-rule)] bg-g-cream-light/80 p-5 sm:mt-16 sm:p-6">
+          <div class="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+            <div class="max-w-[44ch]">
+              <span class="text-[12px] font-medium uppercase tracking-[0.06em] text-g-ink-muted">
+                After Gamana (in your normal video editor)
+              </span>
+              <p class="mt-1.5 text-[14px] leading-[1.55] text-g-ink-body">
+                Repeat section by section, download each individual clip, and place them alongside your original footage in your usual editor.
+              </p>
+            </div>
+
+            <!-- External editor timeline illustration -->
+            <div class="min-w-0 flex-1 lg:max-w-[520px]">
+              <div class="rounded-xl border border-[var(--g-rule)] bg-g-paper p-3.5 tabular-nums">
+                <div class="mb-2 flex justify-between text-[11px] text-g-ink-muted">
+                  <span>00:00</span>
+                  <span>00:14</span>
+                  <span>00:38</span>
+                  <span>01:12</span>
+                </div>
+                <div class="grid grid-cols-12 gap-1.5">
+                  <div class="col-span-3 h-7 rounded bg-g-cream-dark/60"></div>
+                  <div class="col-span-4 flex h-7 items-center justify-center rounded bg-g-blue text-[11px] font-medium text-g-white">
+                    Clip 01
+                  </div>
+                  <div class="col-span-2 h-7 rounded bg-g-cream-dark/60"></div>
+                  <div class="col-span-3 flex h-7 items-center justify-center rounded bg-g-blue/85 text-[11px] font-medium text-g-white">
+                    Clip 02
+                  </div>
+                </div>
+                <div class="mt-1.5 flex h-6 items-center rounded border border-[var(--g-rule-soft)] bg-g-cream-light px-2.5 text-[11px] text-g-ink-muted">
+                  Original talking-head footage and voiceover (your normal editor)
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SECTION 5: From a raw transcript to this. Zero After Effects. Zero keyframes.
+         Wide 16:9 Rounded Horizontal Video Carousel (Clean, HD hints, NO Drive links)
+         =================================================================== -->
+    <section id="examples" class="w-full border-t border-[var(--g-rule)] bg-g-cream py-20 sm:py-28 lg:py-36">
+      <div class="mx-auto max-w-[1360px] px-5 sm:px-8 lg:px-14">
+        <div class="mx-auto max-w-[820px] text-center">
+          <h2 class="section-heading font-normal text-g-ink text-balance">
+            From a raw transcript to this. Zero After Effects. Zero keyframes.
+          </h2>
+        </div>
+
+        <!-- Video Carousel Region -->
+        <div
+          id="videoCarousel"
+          role="region"
+          aria-roledescription="carousel"
+          aria-label="Gamana example videos"
+          tabindex="0"
+          class="mx-auto mt-12 max-w-[1040px] sm:mt-16"
+        >
+          <!-- Viewport Frame -->
+          <div class="overflow-hidden rounded-[20px] border border-[var(--g-rule)] bg-g-blue-deep">
+            <div id="carouselTrack" class="carousel-track">
+              <!-- Video 1 -->
+              <div class="carousel-slide">
+                <div class="relative aspect-[16/9] w-full bg-g-blue-deep">
+                  <iframe
+                    src="https://drive.google.com/file/d/1lL3ZSg-yfo5Q5D5zEb6Uf-Rh9zTv_q4H/preview?vq=hd1080&hd=1"
+                    title="Gamana example video 1"
+                    allow="autoplay; fullscreen; picture-in-picture"
+                    allowfullscreen
+                    class="h-full w-full border-0"
+                  ></iframe>
+                </div>
+              </div>
+
+              <!-- Video 2 -->
+              <div class="carousel-slide">
+                <div class="relative aspect-[16/9] w-full bg-g-blue-deep">
+                  <iframe
+                    src="https://drive.google.com/file/d/1VgjY1StzYkUeStOwC65UC1DvtqBliuIM/preview?vq=hd1080&hd=1"
+                    title="Gamana example video 2"
+                    allow="autoplay; fullscreen; picture-in-picture"
+                    allowfullscreen
+                    class="h-full w-full border-0"
+                  ></iframe>
+                </div>
+              </div>
+
+              <!-- Video 3 -->
+              <div class="carousel-slide">
+                <div class="relative aspect-[16/9] w-full bg-g-blue-deep">
+                  <iframe
+                    src="https://drive.google.com/file/d/1IfIXS1fYMq1DYXPYaexeyuSiVdfSGuuY/preview?vq=hd1080&hd=1"
+                    title="Gamana example video 3"
+                    allow="autoplay; fullscreen; picture-in-picture"
+                    allowfullscreen
+                    class="h-full w-full border-0"
+                  ></iframe>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Clean Centered Carousel Controls, Pagination Dots, and Counter -->
+          <div class="mt-6 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-2.5">
+              <button
+                id="prevVideoBtn"
+                type="button"
+                aria-label="Previous video"
+                class="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--g-rule)] bg-g-paper text-g-ink transition-colors hover:bg-g-blue hover:text-g-white"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="19" y1="12" x2="5" y2="12" />
+                  <polyline points="12 19 5 12 12 5" />
+                </svg>
+              </button>
+              <button
+                id="nextVideoBtn"
+                type="button"
+                aria-label="Next video"
+                class="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--g-rule)] bg-g-paper text-g-ink transition-colors hover:bg-g-blue hover:text-g-white"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                  <polyline points="12 5 19 12 12 19" />
+                </svg>
+              </button>
+            </div>
+
+            <div class="flex items-center gap-2" role="tablist" aria-label="Choose example video">
+              <button type="button" role="tab" aria-selected="true" aria-label="Watch video 1" data-slide="0" class="carousel-dot h-2.5 w-7 rounded-full bg-g-blue transition-all"></button>
+              <button type="button" role="tab" aria-selected="false" aria-label="Watch video 2" data-slide="1" class="carousel-dot h-2.5 w-2.5 rounded-full bg-g-ink/25 transition-all hover:bg-g-ink/50"></button>
+              <button type="button" role="tab" aria-selected="false" aria-label="Watch video 3" data-slide="2" class="carousel-dot h-2.5 w-2.5 rounded-full bg-g-ink/25 transition-all hover:bg-g-ink/50"></button>
+            </div>
+
+            <span id="videoCounter" class="text-[14px] font-medium text-g-ink tabular-nums">01 / 03</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SECTION 6: What we do not offer
+         Calm three-column editorial layout with restrained line icons
+         =================================================================== -->
+    <section id="boundaries" class="w-full border-t border-[var(--g-rule)] bg-g-cream py-20 sm:py-28 lg:py-36">
+      <div class="mx-auto max-w-[1360px] px-5 sm:px-8 lg:px-14">
+        <div class="max-w-[680px]">
+          <h2 class="section-heading font-normal text-g-ink">What we do not offer</h2>
+        </div>
+
+        <div class="mt-12 grid grid-cols-1 gap-10 border-t border-[var(--g-rule)] pt-10 md:grid-cols-3 md:gap-0 md:divide-x md:divide-[var(--g-rule)] sm:mt-16 sm:pt-12">
+          <!-- Boundary 1 -->
+          <div class="min-w-0 md:pr-8 lg:pr-10">
+            <div class="mb-5 text-g-ink" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="4" width="20" height="16" rx="2" />
+                <line x1="7" y1="4" x2="7" y2="20" />
+                <line x1="17" y1="4" x2="17" y2="20" />
+                <line x1="2" y1="12" x2="22" y2="12" />
+              </svg>
+            </div>
+            <p class="text-[17px] leading-[1.65] text-g-ink-body text-pretty">
+              1. You still finish your final edit in your normal video editor.
+            </p>
+          </div>
+
+          <!-- Boundary 2 -->
+          <div class="min-w-0 border-t border-[var(--g-rule-soft)] pt-8 md:border-t-0 md:px-8 md:pt-0 lg:px-10">
+            <div class="mb-5 text-g-ink" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="16 18 22 12 16 6" />
+                <polyline points="8 6 2 12 8 18" />
+                <line x1="14" y1="4" x2="10" y2="20" />
+              </svg>
+            </div>
+            <p class="text-[17px] leading-[1.65] text-g-ink-body text-pretty">
+              2. We do not make AI fantasy videos, like a red dragon flying in the sky. This is strictly code-based motion graphics.
+            </p>
+          </div>
+
+          <!-- Boundary 3 -->
+          <div class="min-w-0 border-t border-[var(--g-rule-soft)] pt-8 md:border-t-0 md:pl-8 md:pt-0 lg:pl-10">
+            <div class="mb-5 text-g-ink" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="2" />
+                <circle cx="8.5" cy="8.5" r="1.5" />
+                <polyline points="21 15 16 10 5 21" />
+              </svg>
+            </div>
+            <p class="text-[17px] leading-[1.65] text-g-ink-body text-pretty">
+              3. We do not fetch logos or images for you. If your video needs a UPI logo or a photo, you upload those files yourself.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SECTION 7: Personal story
+         Pure editorial typography on warm cream (No founder photo)
+         =================================================================== -->
+    <section id="story" class="w-full border-t border-[var(--g-rule)] bg-g-cream py-20 sm:py-28 lg:py-36">
+      <div class="mx-auto max-w-[1360px] px-5 sm:px-8 lg:px-14">
+        <div class="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
+          <!-- Left Heading Column -->
+          <div class="min-w-0 lg:col-span-5">
+            <h2 class="section-heading font-normal text-g-ink">Personal story</h2>
+            <div class="mt-6 h-[2px] w-12 bg-g-ink/70" aria-hidden="true"></div>
+          </div>
+
+          <!-- Right Editorial Story Column -->
+          <div class="min-w-0 max-w-[60ch] lg:col-span-7">
+            <p class="text-[17px] leading-[1.68] text-g-ink-body text-pretty sm:text-[18px]">
+              Until a few days ago, I thought I had to pick just one of these three paths:
+            </p>
+
+            <!-- Three Numbered Paths with Hairline Dividers -->
+            <ol class="mt-6 divide-y divide-[var(--g-rule)] border-y border-[var(--g-rule)] tabular-nums">
+              <li class="py-4 text-[17px] leading-[1.6] text-g-ink-body sm:text-[18px]">
+                1. Find a tech co-founder to handle the code while I handle the rest.
+              </li>
+              <li class="py-4 text-[17px] leading-[1.6] text-g-ink-body sm:text-[18px]">
+                2. Learn AI engineering skills and build as much as I can myself.
+              </li>
+              <li class="py-4 text-[17px] leading-[1.6] text-g-ink-body sm:text-[18px]">
+                3. Stop procrastinating and finally become a content creator.
+              </li>
+            </ol>
+
+            <!-- Turning Point Pull Line -->
+            <p class="mt-8 font-editorial text-[28px] leading-[1.22] text-g-ink text-pretty sm:text-[34px]">
+              Then a single thought hit me: I do not have to pick one. I can do all three at the same time.
+            </p>
+
+            <!-- Founder Context -->
+            <p class="mt-8 border-t border-[var(--g-rule)] pt-8 text-[17px] leading-[1.7] text-g-ink-body text-pretty sm:text-[18px]">
+              Quick context on who I am: my name is Jangaiah Nethula. I worked as a YouTube thumbnail designer for 1.5 years. I am starting from scratch with no team, no big budget, and no coding background.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =====================================================================
+       SECTION 8: Final Waitlist CTA & Footer
+       Full-width cobalt block with warm cream CTA and flowing ribbon waves
+       ===================================================================== -->
+  <footer id="waitlist" class="cobalt-grain on-blue relative w-full overflow-hidden">
+    <div class="relative z-10 mx-auto max-w-[1360px] px-5 pt-24 pb-10 sm:px-8 sm:pt-32 lg:px-14 lg:pt-36">
+      <div class="mx-auto max-w-[720px] text-center">
+        <div class="mb-7 flex justify-center text-g-white" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2L14.2 9.8L22 12L14.2 14.2L12 22L9.8 14.2L2 12L9.8 9.8L12 2Z" fill="currentColor" />
+          </svg>
+        </div>
+
+        <h2 class="section-heading font-normal text-g-white text-balance">
+          Join the Gamana waitlist
+        </h2>
+
+        <div class="mt-9 flex justify-center">
+          <a
+            href="https://tally.so/r/jelJB4"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-full bg-g-cream px-8 text-[15px] font-medium text-g-blue-deep transition-all hover:-translate-y-0.5 hover:bg-g-white"
+          >
+            <span>Join the Gamana waitlist</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="7" y1="17" x2="17" y2="7" />
+              <polyline points="7 7 17 7 17 17" />
+            </svg>
+          </a>
+        </div>
+      </div>
+
+      <!-- Quiet Minimal Footer Navigation Row (Real Page Sections Only) -->
+      <div class="mt-20 flex flex-col items-center justify-between gap-6 border-t border-[var(--g-rule-on-blue)] pt-8 sm:mt-24 sm:flex-row">
+        <a href="#top" class="inline-flex min-h-[44px] items-center gap-2.5 text-g-white transition-opacity hover:opacity-85">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="9.25" stroke="currentColor" stroke-width="1.5" />
+            <path d="M12 6.75A5.25 5.25 0 1 0 17.25 12H12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span class="text-[15px] font-medium tracking-[-0.02em]">Gamana</span>
+        </a>
+
+        <nav aria-label="Footer navigation" class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[14px] text-g-white-muted">
+          <a href="#why" class="py-2 transition-colors hover:text-g-white">Why</a>
+          <a href="#what" class="py-2 transition-colors hover:text-g-white">What is Gamana?</a>
+          <a href="#how-it-works" class="py-2 transition-colors hover:text-g-white">How it works</a>
+          <a href="#story" class="py-2 transition-colors hover:text-g-white">Personal story</a>
+        </nav>
+      </div>
+    </div>
+
+    <!-- Flowing Warm-Cream Ribbon Waves Artwork along bottom edge -->
+    <div class="relative z-10 w-full">
+      <canvas
+        id="footerRibbonCanvas"
+        aria-hidden="true"
+        class="block h-[170px] w-full sm:h-[230px] lg:h-[290px]"
+      ></canvas>
+    </div>
+  </footer>
+
+  <!-- =====================================================================
+       INTERACTIVE LOGIC & PRINT-TEXTURED FOOTER RIBBON CANVAS
+       ===================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* -------------------------------------------------------------------
+         1. HERO IMAGE RESILIENT GOOGLE DRIVE FALLBACK CHAIN
+         ------------------------------------------------------------------- */
+      const heroImage = document.getElementById('heroImage');
+      const heroFallbackUrls = [
+        'https://drive.google.com/thumbnail?id=16ePcCrMCmoZyDCJbISPPZpsKSWO5r9WZ&sz=w2400',
+        'https://drive.google.com/uc?export=view&id=16ePcCrMCmoZyDCJbISPPZpsKSWO5r9WZ',
+      ];
+
+      if (heroImage) {
+        heroImage.addEventListener('error', function () {
+          const step = Number(heroImage.getAttribute('data-fallback-step') || '0');
+          if (step < heroFallbackUrls.length) {
+            heroImage.setAttribute('data-fallback-step', String(step + 1));
+            heroImage.src = heroFallbackUrls[step];
+          }
+        });
+      }
+
+      /* -------------------------------------------------------------------
+         2. ACCESSIBLE MOBILE NAVIGATION DRAWER
+         ------------------------------------------------------------------- */
+      const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+      const mobileMenuDrawer = document.getElementById('mobileMenuDrawer');
+      const menuIconOpen = document.getElementById('menuIconOpen');
+      const menuIconClose = document.getElementById('menuIconClose');
+
+      function setMobileMenuOpen(isOpen) {
+        mobileMenuBtn.setAttribute('aria-expanded', String(isOpen));
+        mobileMenuBtn.setAttribute('aria-label', isOpen ? 'Close navigation menu' : 'Open navigation menu');
+        mobileMenuDrawer.classList.toggle('hidden', !isOpen);
+        menuIconOpen.classList.toggle('hidden', isOpen);
+        menuIconClose.classList.toggle('hidden', !isOpen);
+      }
+
+      mobileMenuBtn.addEventListener('click', function () {
+        const isCurrentlyOpen = mobileMenuBtn.getAttribute('aria-expanded') === 'true';
+        setMobileMenuOpen(!isCurrentlyOpen);
+      });
+
+      document.querySelectorAll('.mobile-nav-link').forEach(function (link) {
+        link.addEventListener('click', function () {
+          setMobileMenuOpen(false);
+        });
+      });
+
+      document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && mobileMenuBtn.getAttribute('aria-expanded') === 'true') {
+          setMobileMenuOpen(false);
+          mobileMenuBtn.focus();
+        }
+      });
+
+      /* -------------------------------------------------------------------
+         3. INTERACTIVE VISUAL 1: SURGICAL UPDATES vs TRADITIONAL REWRITE
+         ------------------------------------------------------------------- */
+      const modeFullBtn = document.getElementById('modeFullBtn');
+      const modeSurgicalBtn = document.getElementById('modeSurgicalBtn');
+      const codeRows = document.querySelectorAll('#codeLinesContainer .code-row');
+      const codeUpdateCaption = document.getElementById('codeUpdateCaption');
+
+      function setCodeMode(mode) {
+        const isSurgical = mode === 'surgical';
+        modeSurgicalBtn.setAttribute('aria-pressed', String(isSurgical));
+        modeFullBtn.setAttribute('aria-pressed', String(!isSurgical));
+
+        if (isSurgical) {
+          modeSurgicalBtn.className = 'min-h-[36px] rounded-full bg-g-blue px-3 text-[12.5px] font-medium text-g-white transition-colors sm:px-3.5 sm:text-[13px]';
+          modeFullBtn.className = 'min-h-[36px] rounded-full px-3 text-[12.5px] font-medium text-g-ink-muted transition-colors hover:text-g-ink sm:px-3.5 sm:text-[13px]';
+          codeUpdateCaption.textContent = 'Only lines 4 and 5 updated';
+        } else {
+          modeFullBtn.className = 'min-h-[36px] rounded-full bg-g-blue px-3 text-[12.5px] font-medium text-g-white transition-colors sm:px-3.5 sm:text-[13px]';
+          modeSurgicalBtn.className = 'min-h-[36px] rounded-full px-3 text-[12.5px] font-medium text-g-ink-muted transition-colors hover:text-g-ink sm:px-3.5 sm:text-[13px]';
+          codeUpdateCaption.textContent = 'All 1,000 lines regenerated from scratch';
+        }
+
+        codeRows.forEach(function (row) {
+          const lineNum = Number(row.getAttribute('data-line'));
+          const numSpan = row.querySelector('span');
+          const bar = row.querySelector('.code-line-bar');
+          const highlight = isSurgical ? (lineNum === 4 || lineNum === 5) : true;
+
+          if (highlight) {
+            row.className = 'code-row flex items-center gap-4 rounded-lg border border-g-blue/35 bg-g-blue/10 px-3 py-1.5';
+            numSpan.className = 'w-4 text-right text-[13px] font-medium text-g-ink';
+            bar.classList.remove('bg-g-ink/20');
+            bar.classList.add('bg-g-blue');
+          } else {
+            row.className = 'code-row flex items-center gap-4 rounded-lg border border-transparent px-3 py-1.5';
+            numSpan.className = 'w-4 text-right text-[13px] text-g-ink-muted';
+            bar.classList.remove('bg-g-blue');
+            bar.classList.add('bg-g-ink/20');
+          }
+        });
+      }
+
+      modeFullBtn.addEventListener('click', function () { setCodeMode('full'); });
+      modeSurgicalBtn.addEventListener('click', function () { setCodeMode('surgical'); });
+
+      /* -------------------------------------------------------------------
+         4. INTERACTIVE VISUAL 2: REUSABLE MOTION TEMPLATES
+         ------------------------------------------------------------------- */
+      const templateTabs = document.querySelectorAll('.template-tab');
+      const templateBadge = document.getElementById('templateBadge');
+      const tplViews = {
+        arc: { el: document.getElementById('tplViewArc'), label: 'Template 01: Timeline Arc' },
+        metric: { el: document.getElementById('tplViewMetric'), label: 'Template 02: Metric Callout' },
+        bar: { el: document.getElementById('tplViewBar'), label: 'Template 03: Bar Comparison' },
+      };
+
+      templateTabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          const key = tab.getAttribute('data-template');
+          templateTabs.forEach(function (t) {
+            const active = t === tab;
+            t.setAttribute('aria-selected', String(active));
+            t.className = active
+              ? 'template-tab min-h-[36px] rounded-full bg-g-blue px-3.5 text-[13px] font-medium text-g-white transition-colors'
+              : 'template-tab min-h-[36px] rounded-full border border-[var(--g-rule)] bg-g-cream-light px-3.5 text-[13px] font-medium text-g-ink-muted transition-colors hover:text-g-ink';
+          });
+          Object.keys(tplViews).forEach(function (k) {
+            tplViews[k].el.classList.toggle('hidden', k !== key);
+          });
+          templateBadge.textContent = tplViews[key].label;
+        });
+      });
+
+      /* -------------------------------------------------------------------
+         5. INTERACTIVE WORKFLOW: STEPS 2, 3, AND 4 (SINGLE SECTION FLOW)
+         ------------------------------------------------------------------- */
+      const sectionsData = [
+        { id: 'sec-1', title: 'What is UPI?', time: '00:00 - 00:14' },
+        { id: 'sec-2', title: 'The Origin Story', time: '00:14 - 00:38' },
+        { id: 'sec-3', title: 'The Turning Point', time: '00:38 - 01:12' },
+        { id: 'sec-4', title: 'How It Scaled Nationwide', time: '01:12 - 01:47' },
+      ];
+
+      let activeSectionId = 'sec-2';
+      let activeStyleName = 'Vox';
+
+      const sectionListEl = document.getElementById('sectionList');
+      const toggleAddSectionBtn = document.getElementById('toggleAddSectionBtn');
+      const addSectionForm = document.getElementById('addSectionForm');
+      const customSectionTitle = document.getElementById('customSectionTitle');
+      const customSectionTime = document.getElementById('customSectionTime');
+      const addSectionError = document.getElementById('addSectionError');
+
+      const styleOptions = document.querySelectorAll('.style-option');
+      const customStyleInput = document.getElementById('customStyleInput');
+
+      const clipSectionTitle = document.getElementById('clipSectionTitle');
+      const clipStyleMeta = document.getElementById('clipStyleMeta');
+      const clipStyleBadgeStage = document.getElementById('clipStyleBadgeStage');
+      const clipTimestampBadge = document.getElementById('clipTimestampBadge');
+      const clipStageCaption = document.getElementById('clipStageCaption');
+      const clipRangeBottom = document.getElementById('clipRangeBottom');
+      const downloadClipBtn = document.getElementById('downloadClipBtn');
+      const downloadFeedback = document.getElementById('downloadFeedback');
+
+      function renderSectionList() {
+        sectionListEl.innerHTML = '';
+        sectionsData.forEach(function (sec, idx) {
+          const isSelected = sec.id === activeSectionId;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.setAttribute('role', 'radio');
+          btn.setAttribute('aria-checked', String(isSelected));
+          btn.className = isSelected
+            ? 'flex min-h-[50px] w-full items-center justify-between gap-3 rounded-xl border border-g-blue bg-g-blue/[0.07] px-4 py-2.5 text-left transition-colors'
+            : 'flex min-h-[50px] w-full items-center justify-between gap-3 rounded-xl border border-[var(--g-rule-soft)] bg-g-cream-light/40 px-4 py-2.5 text-left transition-colors hover:border-[var(--g-rule)]';
+
+          const leftWrap = document.createElement('div');
+          leftWrap.className = 'flex min-w-0 items-center gap-3';
+
+          const numBadge = document.createElement('span');
+          numBadge.className = isSelected
+            ? 'flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-g-blue text-[11px] font-medium text-g-white tabular-nums'
+            : 'flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-g-cream-dark/80 text-[11px] font-medium text-g-ink-muted tabular-nums';
+          numBadge.textContent = String(idx + 1).padStart(2, '0');
+
+          const titleSpan = document.createElement('span');
+          titleSpan.className = isSelected
+            ? 'truncate text-[14px] font-medium text-g-ink sm:text-[15px]'
+            : 'truncate text-[14px] text-g-ink-body sm:text-[15px]';
+          titleSpan.textContent = sec.title;
+
+          leftWrap.appendChild(numBadge);
+          leftWrap.appendChild(titleSpan);
+
+          const timeSpan = document.createElement('span');
+          timeSpan.className = isSelected
+            ? 'shrink-0 text-[12px] font-medium text-g-ink tabular-nums sm:text-[13px]'
+            : 'shrink-0 text-[12px] text-g-ink-muted tabular-nums sm:text-[13px]';
+          timeSpan.textContent = sec.time;
+
+          btn.appendChild(leftWrap);
+          btn.appendChild(timeSpan);
+
+          btn.addEventListener('click', function () {
+            activeSectionId = sec.id;
+            renderSectionList();
+            syncClipPreview();
+          });
+
+          sectionListEl.appendChild(btn);
+        });
+      }
+
+      function syncClipPreview() {
+        const current = sectionsData.find(function (s) { return s.id === activeSectionId; }) || sectionsData[0];
+        const customText = customStyleInput.value.trim();
+        const displayStyle = customText ? customText : activeStyleName;
+
+        clipSectionTitle.textContent = current.title;
+        clipStageCaption.textContent = current.title;
+        clipTimestampBadge.textContent = current.time;
+        clipRangeBottom.textContent = 'Synced: ' + current.time.replace(' - ', ' to ');
+        clipStyleMeta.textContent = 'Style: ' + displayStyle;
+        clipStyleBadgeStage.textContent = customText ? 'Custom Style' : activeStyleName;
+      }
+
+      toggleAddSectionBtn.addEventListener('click', function () {
+        addSectionForm.classList.toggle('hidden');
+        addSectionForm.classList.toggle('flex');
+        addSectionError.classList.add('hidden');
+        if (!addSectionForm.classList.contains('hidden')) {
+          customSectionTitle.focus();
+        }
+      });
+
+      addSectionForm.addEventListener('submit', function (event) {
+        event.preventDefault();
+        const title = customSectionTitle.value.trim();
+        const time = customSectionTime.value.trim() || '01:47 - 02:10';
+        if (!title) {
+          addSectionError.textContent = 'Enter a short section title to add it to the list.';
+          addSectionError.classList.remove('hidden');
+          return;
+        }
+        addSectionError.classList.add('hidden');
+        const newId = 'sec-' + Date.now();
+        sectionsData.push({ id: newId, title: title, time: time });
+        activeSectionId = newId;
+        customSectionTitle.value = '';
+        customSectionTime.value = '';
+        addSectionForm.classList.add('hidden');
+        addSectionForm.classList.remove('flex');
+        renderSectionList();
+        syncClipPreview();
+      });
+
+      styleOptions.forEach(function (option) {
+        option.addEventListener('click', function () {
+          activeStyleName = option.getAttribute('data-style');
+          customStyleInput.value = '';
+          styleOptions.forEach(function (opt) {
+            const selected = opt === option;
+            opt.setAttribute('aria-checked', String(selected));
+            opt.className = selected
+              ? 'style-option flex flex-col items-start rounded-xl border border-g-blue bg-g-blue/[0.06] p-3.5 text-left transition-colors'
+              : 'style-option flex flex-col items-start rounded-xl border border-[var(--g-rule)] bg-g-cream-light/35 p-3.5 text-left transition-colors hover:border-g-ink/50';
+          });
+          syncClipPreview();
+        });
+      });
+
+      customStyleInput.addEventListener('input', function () {
+        if (customStyleInput.value.trim().length > 0) {
+          styleOptions.forEach(function (opt) {
+            opt.setAttribute('aria-checked', 'false');
+            opt.className = 'style-option flex flex-col items-start rounded-xl border border-[var(--g-rule)] bg-g-cream-light/35 p-3.5 text-left transition-colors hover:border-g-ink/50';
+          });
+        }
+        syncClipPreview();
+      });
+
+      let downloadResetTimer = null;
+      downloadClipBtn.addEventListener('click', function () {
+        downloadFeedback.textContent = 'Clip ready for your editor';
+        if (downloadResetTimer) clearTimeout(downloadResetTimer);
+        downloadResetTimer = setTimeout(function () {
+          downloadFeedback.textContent = '';
+        }, 2600);
+      });
+
+      renderSectionList();
+      syncClipPreview();
+
+      /* -------------------------------------------------------------------
+         6. HORIZONTAL 16:9 VIDEO CAROUSEL (TOUCH SWIPE, KEYS, CONTROLS)
+         ------------------------------------------------------------------- */
+      const totalSlides = 3;
+      let currentSlide = 0;
+
+      const carouselEl = document.getElementById('videoCarousel');
+      const carouselTrack = document.getElementById('carouselTrack');
+      const prevVideoBtn = document.getElementById('prevVideoBtn');
+      const nextVideoBtn = document.getElementById('nextVideoBtn');
+      const carouselDots = document.querySelectorAll('.carousel-dot');
+      const videoCounter = document.getElementById('videoCounter');
+
+      function goToSlide(index) {
+        currentSlide = (index + totalSlides) % totalSlides;
+        carouselTrack.style.transform = 'translateX(-' + (currentSlide * 100) + '%)';
+        videoCounter.textContent = '0' + (currentSlide + 1) + ' / 0' + totalSlides;
+
+        carouselDots.forEach(function (dot, i) {
+          const isActive = i === currentSlide;
+          dot.setAttribute('aria-selected', String(isActive));
+          dot.className = isActive
+            ? 'carousel-dot h-2.5 w-7 rounded-full bg-g-blue transition-all'
+            : 'carousel-dot h-2.5 w-2.5 rounded-full bg-g-ink/25 transition-all hover:bg-g-ink/50';
+        });
+      }
+
+      prevVideoBtn.addEventListener('click', function () { goToSlide(currentSlide - 1); });
+      nextVideoBtn.addEventListener('click', function () { goToSlide(currentSlide + 1); });
+
+      carouselDots.forEach(function (dot) {
+        dot.addEventListener('click', function () {
+          goToSlide(Number(dot.getAttribute('data-slide')));
+        });
+      });
+
+      carouselEl.addEventListener('keydown', function (event) {
+        if (event.key === 'ArrowRight') {
+          event.preventDefault();
+          goToSlide(currentSlide + 1);
+        } else if (event.key === 'ArrowLeft') {
+          event.preventDefault();
+          goToSlide(currentSlide - 1);
+        }
+      });
+
+      let touchStartX = 0;
+      let touchStartY = 0;
+
+      carouselEl.addEventListener('touchstart', function (event) {
+        if (event.touches.length !== 1) return;
+        touchStartX = event.touches[0].clientX;
+        touchStartY = event.touches[0].clientY;
+      }, { passive: true });
+
+      carouselEl.addEventListener('touchend', function (event) {
+        if (event.changedTouches.length !== 1) return;
+        const deltaX = event.changedTouches[0].clientX - touchStartX;
+        const deltaY = event.changedTouches[0].clientY - touchStartY;
+        if (Math.abs(deltaX) > 48 && Math.abs(deltaX) > Math.abs(deltaY) * 1.2) {
+          if (deltaX < 0) {
+            goToSlide(currentSlide + 1);
+          } else {
+            goToSlide(currentSlide - 1);
+          }
+        }
+      }, { passive: true });
+
+      /* -------------------------------------------------------------------
+         7. FOOTER ARTWORK CANVAS: COBALT BLUE RIBBON WAVES
+         Print-textured flowing warm-cream ribbon across deep cobalt field
+         ------------------------------------------------------------------- */
+      function seededRandom(seed) {
+        let s = seed % 2147483647;
+        if (s <= 0) s += 2147483646;
+        return function () {
+          s = (s * 16807) % 2147483647;
+          return (s - 1) / 2147483646;
+        };
+      }
+
+      function drawFooterRibbon() {
+        const canvas = document.getElementById('footerRibbonCanvas');
+        if (!canvas) return;
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return;
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = rect.width;
+        const h = rect.height;
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+
+        const rand = seededRandom(91307);
+
+        function upperY(t) {
+          return h * (0.48 - 0.24 * Math.sin(t * Math.PI * 1.35 + 0.3) - 0.16 * Math.cos(t * Math.PI * 0.9));
+        }
+
+        function lowerY(t) {
+          return h * (0.78 + 0.12 * Math.sin(t * Math.PI * 1.65 - 0.45) - 0.28 * t * t * 0.6);
+        }
+
+        /* Secondary receding underside fold */
+        ctx.save();
+        ctx.beginPath();
+        const steps = 140;
+        for (let i = 0; i <= steps; i++) {
+          const t = i / steps;
+          const x = t * w;
+          const y = h * (0.58 + 0.16 * Math.sin(t * Math.PI * 1.45 - 0.65));
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        for (let i = steps; i >= 0; i--) {
+          const t = i / steps;
+          const x = t * w;
+          const y = h * (0.76 + 0.11 * Math.sin(t * Math.PI * 1.35 + 0.25));
+          ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+
+        const backGrad = ctx.createLinearGradient(0, 0, w, 0);
+        backGrad.addColorStop(0, 'rgba(240, 223, 193, 0.08)');
+        backGrad.addColorStop(0.45, 'rgba(240, 223, 193, 0.36)');
+        backGrad.addColorStop(0.72, 'rgba(246, 233, 210, 0.52)');
+        backGrad.addColorStop(1, 'rgba(255, 248, 236, 0.22)');
+        ctx.fillStyle = backGrad;
+        ctx.fill();
+        ctx.restore();
+
+        /* Primary sweeping warm-cream ribbon */
+        ctx.save();
+        ctx.beginPath();
+        for (let i = 0; i <= steps; i++) {
+          const t = i / steps;
+          const x = t * w;
+          const y = upperY(t);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        for (let i = steps; i >= 0; i--) {
+          const t = i / steps;
+          const x = t * w;
+          const y = lowerY(t);
+          ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+
+        const ribbonGrad = ctx.createLinearGradient(0, 0, w, 0);
+        ribbonGrad.addColorStop(0, 'rgba(246, 233, 210, 0.72)');
+        ribbonGrad.addColorStop(0.18, '#F6E9D2');
+        ribbonGrad.addColorStop(0.54, 'rgba(240, 223, 193, 0.78)');
+        ribbonGrad.addColorStop(0.84, '#F8ECD7');
+        ribbonGrad.addColorStop(1, '#FFF8EC');
+        ctx.fillStyle = ribbonGrad;
+        ctx.fill();
+
+        /* Tactile screen-print stipple grain inside ribbon */
+        ctx.clip();
+        const grainCount = Math.floor(w * 2.2);
+        for (let g = 0; g < grainCount; g++) {
+          const gx = rand() * w;
+          const gy = rand() * h;
+          const isBlueSpeck = rand() > 0.35;
+          ctx.fillStyle = isBlueSpeck
+            ? 'rgba(6, 53, 143, ' + (0.04 + rand() * 0.14).toFixed(3) + ')'
+            : 'rgba(255, 248, 236, ' + (0.08 + rand() * 0.16).toFixed(3) + ')';
+          ctx.fillRect(gx, gy, 1.4, 1.4);
+        }
+        ctx.restore();
+
+        /* Luminous edge highlight along top crest */
+        ctx.beginPath();
+        for (let i = 0; i <= steps; i++) {
+          const t = i / steps;
+          const x = t * w;
+          const y = upperY(t);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = 'rgba(255, 248, 236, 0.78)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+
+      let resizeTimer = null;
+      window.addEventListener('load', drawFooterRibbon);
+      window.addEventListener('resize', function () {
+        if (resizeTimer) clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(drawFooterRibbon, 100);
+      });
+      drawFooterRibbon();
+    })();
+  </script>
+</body>
+</html>
