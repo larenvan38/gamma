@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Gamana | Code-Based Motion Graphics for Explainer Creators</title>
   <meta name="description" content="Gamana is a code-based motion graphics platform built for talking-head explainer creators." />
 
@@ -66,13 +66,18 @@
       font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
+      -webkit-tap-highlight-color: transparent;
     }
 
     body {
       margin: 0;
       background-color: var(--g-cream);
       color: var(--g-ink-body);
-      overflow-x: hidden;
+      overflow-x: clip;
+    }
+
+    section[id] {
+      scroll-margin-top: 20px;
     }
 
     /* Typography helpers */
@@ -92,31 +97,48 @@
       text-wrap: pretty;
     }
 
-    /* Fluid editorial scales */
+    /* Mobile-first fluid editorial scales */
     .hero-wordmark {
-      font-size: clamp(3rem, 6.4vw, 5.75rem);
+      font-size: clamp(2.85rem, 11vw, 5.75rem);
       line-height: 0.98;
       letter-spacing: -0.04em;
     }
 
     .section-heading {
-      font-size: clamp(2.125rem, 4.4vw, 3.625rem);
-      line-height: 1.06;
-      letter-spacing: -0.035em;
-    }
-
-    .sub-heading {
-      font-size: clamp(1.75rem, 3.2vw, 2.75rem);
-      line-height: 1.08;
+      font-size: clamp(1.75rem, 5.6vw, 3.625rem);
+      line-height: 1.12;
       letter-spacing: -0.03em;
     }
 
-    /* Seamless continuous hero container */
+    .sub-heading {
+      font-size: clamp(1.5rem, 4.2vw, 2.75rem);
+      line-height: 1.12;
+      letter-spacing: -0.028em;
+    }
+
+    @media (min-width: 768px) {
+      .hero-wordmark {
+        font-size: clamp(3.5rem, 6.4vw, 5.75rem);
+      }
+
+      .section-heading {
+        font-size: clamp(2.25rem, 4.4vw, 3.625rem);
+        line-height: 1.06;
+        letter-spacing: -0.035em;
+      }
+
+      .sub-heading {
+        font-size: clamp(1.85rem, 3.2vw, 2.75rem);
+        line-height: 1.08;
+        letter-spacing: -0.03em;
+      }
+    }
+
+    /* Mobile-first seamless continuous hero container */
     .hero-section {
       position: relative;
       width: 100%;
-      overflow: hidden;
-      min-height: 520px;
+      min-height: clamp(400px, 60svh, 520px);
       background-color: #06358F;
     }
 
@@ -132,8 +154,14 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-      object-position: center 65%;
+      object-position: center 62%;
       display: block;
+    }
+
+    @media (min-width: 768px) {
+      .hero-bg-image {
+        object-position: center 65%;
+      }
     }
 
     .hero-bottom-fade {
@@ -141,9 +169,15 @@
       left: 0;
       right: 0;
       bottom: 0;
-      height: 64px;
+      height: 52px;
       pointer-events: none;
       background: linear-gradient(to bottom, rgba(240, 223, 193, 0), #F0DFC1);
+    }
+
+    @media (min-width: 768px) {
+      .hero-bottom-fade {
+        height: 64px;
+      }
     }
 
     /* Explicit link and focus accessibility */
@@ -180,6 +214,10 @@
     }
 
     /* Smooth carousel track */
+    .carousel-viewport {
+      touch-action: pan-y;
+    }
+
     .carousel-track {
       display: flex;
       transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -222,22 +260,34 @@
        Single full-bleed hero image from top: 0 to bottom: 0, zero seam
        ===================================================================== -->
   <section id="top" aria-label="Gamana introduction" class="hero-section on-blue">
-    <!-- Real Approved Hero Image loaded directly from Google Drive with resilient fallback chain -->
-    <img
-      id="heroImage"
-      src="https://lh3.googleusercontent.com/d/16ePcCrMCmoZyDCJbISPPZpsKSWO5r9WZ=w2400"
-      referrerpolicy="no-referrer"
-      alt="Cobalt blue concentric rings radiating across a warm sandy field beneath a deep cobalt sky"
-      class="hero-bg-image"
-      data-fallback-step="0"
-    />
+    <!-- Clipped visual background wrapper so mobile navigation drawer is never clipped -->
+    <div class="pointer-events-none absolute inset-0 overflow-hidden">
+      <!-- Real Approved Hero Image loaded directly from Google Drive with resilient fallback chain -->
+      <img
+        id="heroImage"
+        src="https://lh3.googleusercontent.com/d/16ePcCrMCmoZyDCJbISPPZpsKSWO5r9WZ=w2400"
+        referrerpolicy="no-referrer"
+        alt="Cobalt blue concentric rings radiating across a warm sandy field beneath a deep cobalt sky"
+        class="hero-bg-image"
+        data-fallback-step="0"
+      />
+      <!-- Subtle short bottom fade bridging the sandy field cleanly into the #F0DFC1 cream page -->
+      <div class="hero-bottom-fade" aria-hidden="true"></div>
+    </div>
+
+    <!-- Mobile Navigation Backdrop Scrim -->
+    <div
+      id="mobileMenuBackdrop"
+      class="fixed inset-0 z-20 hidden bg-[#041E54]/45 backdrop-blur-[2px] md:hidden"
+      aria-hidden="true"
+    ></div>
 
     <!-- Transparent Minimal Header overlaid directly on top edge of hero image -->
-    <header class="absolute top-0 left-0 right-0 z-20 border-0 bg-transparent">
-      <div class="mx-auto flex h-16 max-w-[1360px] items-center justify-between px-5 sm:h-20 sm:px-8 lg:px-14">
+    <header class="absolute top-0 left-0 right-0 z-30 border-0 bg-transparent">
+      <div class="mx-auto flex h-16 max-w-[1360px] items-center justify-between px-4 sm:h-20 sm:px-8 lg:px-14">
         <!-- Quiet Gamana wordmark -->
-        <a href="#top" class="inline-flex min-h-[44px] items-center gap-2.5 text-g-white transition-opacity hover:opacity-85" aria-label="Gamana home">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <a href="#top" class="inline-flex min-h-[44px] items-center gap-2 text-g-white transition-opacity hover:opacity-85 sm:gap-2.5" aria-label="Gamana home">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <circle cx="12" cy="12" r="9.25" stroke="currentColor" stroke-width="1.5" />
             <path d="M12 6.75A5.25 5.25 0 1 0 17.25 12H12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
           </svg>
@@ -267,7 +317,7 @@
           aria-label="Open navigation menu"
           aria-expanded="false"
           aria-controls="mobileMenuDrawer"
-          class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-g-white transition-colors hover:bg-[rgba(255,248,236,0.14)] md:hidden"
+          class="inline-flex h-11 w-11 items-center justify-center rounded-xl text-g-white transition-colors hover:bg-[rgba(255,248,236,0.14)] active:scale-95 md:hidden"
         >
           <svg id="menuIconOpen" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
             <line x1="4" y1="7" x2="20" y2="7" />
@@ -282,17 +332,17 @@
       </div>
 
       <!-- Mobile Dropdown Menu -->
-      <div id="mobileMenuDrawer" class="hidden border-y border-[rgba(255,248,236,0.18)] bg-g-blue-deep/95 px-5 pb-6 pt-3 backdrop-blur-md md:hidden">
-        <nav aria-label="Mobile navigation" class="flex flex-col gap-1">
-          <a href="#why" class="mobile-nav-link flex min-h-[46px] items-center border-b border-[rgba(255,248,236,0.14)] text-[16px] text-g-white-muted hover:text-g-white">Why</a>
-          <a href="#what" class="mobile-nav-link flex min-h-[46px] items-center border-b border-[rgba(255,248,236,0.14)] text-[16px] text-g-white-muted hover:text-g-white">What is Gamana?</a>
-          <a href="#how-it-works" class="mobile-nav-link flex min-h-[46px] items-center border-b border-[rgba(255,248,236,0.14)] text-[16px] text-g-white-muted hover:text-g-white">How it works</a>
-          <a href="#story" class="mobile-nav-link flex min-h-[46px] items-center border-b border-[rgba(255,248,236,0.14)] text-[16px] text-g-white-muted hover:text-g-white">Personal story</a>
+      <div id="mobileMenuDrawer" class="hidden border-y border-[rgba(255,248,236,0.18)] bg-g-blue-deep/[0.97] px-4 pb-6 pt-2 shadow-2xl backdrop-blur-md md:hidden">
+        <nav aria-label="Mobile navigation" class="flex flex-col">
+          <a href="#why" class="mobile-nav-link flex min-h-[48px] items-center border-b border-[rgba(255,248,236,0.14)] text-[16px] text-g-white-muted active:text-g-white">Why</a>
+          <a href="#what" class="mobile-nav-link flex min-h-[48px] items-center border-b border-[rgba(255,248,236,0.14)] text-[16px] text-g-white-muted active:text-g-white">What is Gamana?</a>
+          <a href="#how-it-works" class="mobile-nav-link flex min-h-[48px] items-center border-b border-[rgba(255,248,236,0.14)] text-[16px] text-g-white-muted active:text-g-white">How it works</a>
+          <a href="#story" class="mobile-nav-link flex min-h-[48px] items-center border-b border-[rgba(255,248,236,0.14)] text-[16px] text-g-white-muted active:text-g-white">Personal story</a>
           <a
             href="https://tally.so/r/jelJB4"
             target="_blank"
             rel="noopener noreferrer"
-            class="mobile-nav-link mt-4 inline-flex min-h-[48px] items-center justify-center rounded-full bg-g-cream-light px-6 text-[15px] font-medium text-g-blue-deep"
+            class="mobile-nav-link mt-4 inline-flex min-h-[48px] w-full items-center justify-center rounded-full bg-g-cream-light px-6 text-[15px] font-medium text-g-blue-deep active:scale-[0.98]"
           >
             Join the Gamana waitlist
           </a>
@@ -301,12 +351,9 @@
     </header>
 
     <!-- Single-Word Display Title overlaid directly in the open cobalt sky of the hero image -->
-    <div class="pointer-events-none absolute inset-x-0 top-[19%] z-10 px-5 text-center sm:top-[20%]">
+    <div class="pointer-events-none absolute inset-x-0 top-[24%] z-10 px-4 text-center sm:top-[20%] sm:px-6">
       <h1 class="hero-wordmark pointer-events-auto inline-block font-normal text-g-white">Gamana</h1>
     </div>
-
-    <!-- Subtle short bottom fade bridging the sandy field cleanly into the #F0DFC1 cream page -->
-    <div class="hero-bottom-fade" aria-hidden="true"></div>
   </section>
 
   <main>
@@ -315,17 +362,17 @@
          SECTION 1: Why?
          Asymmetric editorial split on warm cream
          =================================================================== -->
-    <section id="why" class="w-full bg-g-cream py-20 sm:py-28 lg:py-36">
-      <div class="mx-auto max-w-[1360px] px-5 sm:px-8 lg:px-14">
-        <div class="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
+    <section id="why" class="w-full bg-g-cream py-12 sm:py-24 lg:py-36">
+      <div class="mx-auto max-w-[1360px] px-4 sm:px-8 lg:px-14">
+        <div class="grid grid-cols-1 gap-6 sm:gap-10 lg:grid-cols-12 lg:gap-12">
           <div class="min-w-0 lg:col-span-5">
             <div class="lg:sticky lg:top-12">
               <h2 class="section-heading font-normal text-g-ink text-balance">Why?</h2>
-              <div class="mt-6 h-[2px] w-12 bg-g-ink/70" aria-hidden="true"></div>
+              <div class="mt-4 h-[2px] w-10 bg-g-ink/70 sm:mt-6 sm:w-12" aria-hidden="true"></div>
             </div>
           </div>
 
-          <div class="min-w-0 max-w-[60ch] space-y-6 text-[17px] leading-[1.68] text-g-ink-body text-pretty sm:text-[18px] lg:col-span-7">
+          <div class="min-w-0 max-w-[60ch] space-y-4 text-[15.5px] leading-[1.68] text-g-ink-body text-pretty sm:space-y-6 sm:text-[18px] lg:col-span-7">
             <p>
               I always wanted to make educational YouTube videos. I love researching, and I love telling a good story. The problem was simple: I am terrible at video editing. I spent hours editing one video and it still looked basic. Every time I had to hit publish, it felt heavy.
             </p>
@@ -342,19 +389,19 @@
          Centered editorial chapter statement with thin cobalt rules
          =================================================================== -->
     <section id="what" class="w-full bg-g-cream">
-      <div class="mx-auto max-w-[1360px] px-5 sm:px-8 lg:px-14">
-        <div class="border-y border-[var(--g-rule)] py-20 text-center sm:py-28 lg:py-36">
+      <div class="mx-auto max-w-[1360px] px-4 sm:px-8 lg:px-14">
+        <div class="border-y border-[var(--g-rule)] py-12 text-left sm:py-24 sm:text-center lg:py-36">
           <div class="mx-auto max-w-[740px]">
-            <div class="mb-6 flex justify-center text-g-ink" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+            <div class="mb-4 flex justify-start text-g-ink sm:mb-6 sm:justify-center" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 20 20" fill="none" class="sm:h-5 sm:w-5">
                 <path d="M10 1.5L11.9 8.1L18.5 10L11.9 11.9L10 18.5L8.1 11.9L1.5 10L8.1 8.1L10 1.5Z" fill="currentColor" />
               </svg>
             </div>
             <h2 class="section-heading font-normal text-g-ink text-balance">What is Gamana?</h2>
-            <p class="mt-8 text-[20px] leading-[1.48] text-g-ink text-pretty sm:text-[23px]">
+            <p class="mt-5 text-[18px] leading-[1.45] text-g-ink text-pretty sm:mt-8 sm:text-[23px] sm:leading-[1.48]">
               Gamana is a code-based motion graphics platform built for talking-head explainer creators.
             </p>
-            <p class="mx-auto mt-5 max-w-[58ch] text-[16px] leading-[1.68] text-g-ink-body text-pretty sm:text-[18px]">
+            <p class="mt-4 max-w-[58ch] text-[15.5px] leading-[1.68] text-g-ink-body text-pretty sm:mx-auto sm:mt-5 sm:text-[18px]">
               You upload a time-stamped transcript of your script. Gamana generates motion graphics synced to the exact second of your voiceover, with proven built-in styles or custom styles you can tweak easily in one workspace.
             </p>
           </div>
@@ -366,47 +413,47 @@
          SECTION 3: Why use Gamana instead of using AI models directly?
          + But...how? (Interactive Two-Up Editorial Visual Comparison)
          =================================================================== -->
-    <section id="why-gamana" class="w-full bg-g-cream py-20 sm:py-28 lg:py-36">
-      <div class="mx-auto max-w-[1360px] px-5 sm:px-8 lg:px-14">
+    <section id="why-gamana" class="w-full bg-g-cream py-12 sm:py-24 lg:py-36">
+      <div class="mx-auto max-w-[1360px] px-4 sm:px-8 lg:px-14">
         <!-- Editorial Intro -->
-        <div class="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
+        <div class="grid grid-cols-1 gap-4 sm:gap-8 lg:grid-cols-12 lg:gap-12">
           <div class="min-w-0 lg:col-span-6">
             <h2 class="section-heading font-normal text-g-ink text-balance">
               Why use Gamana instead of using AI models directly?
             </h2>
           </div>
           <div class="flex min-w-0 items-end lg:col-span-6">
-            <p class="max-w-[54ch] text-[17px] leading-[1.65] text-g-ink-body text-pretty sm:text-[19px]">
+            <p class="max-w-[54ch] text-[15.5px] leading-[1.65] text-g-ink-body text-pretty sm:text-[19px]">
               We run on the same AI models underneath, yet we save you both time and money. You get cleaner motion graphics at a lower price than using Claude directly.
             </p>
           </div>
         </div>
 
         <!-- Sub-chapter: But...how? -->
-        <div class="mt-16 border-t border-[var(--g-rule)] pt-14 sm:mt-24 sm:pt-20">
-          <div class="mb-12 flex flex-col gap-3 sm:mb-16">
+        <div class="mt-10 border-t border-[var(--g-rule)] pt-10 sm:mt-20 sm:pt-18 lg:mt-24 lg:pt-20">
+          <div class="mb-8 flex flex-col gap-1.5 sm:mb-14 sm:gap-3">
             <h3 class="sub-heading font-normal text-g-ink">But...how?</h3>
-            <p class="text-[17px] text-g-ink-muted sm:text-[18px]">Two reasons:</p>
+            <p class="text-[15.5px] text-g-ink-muted sm:text-[18px]">Two reasons:</p>
           </div>
 
           <!-- Two-Up Interactive Visual Comparison -->
-          <div class="grid grid-cols-1 gap-14 lg:grid-cols-2 lg:gap-12">
+          <div class="grid grid-cols-1 gap-10 sm:gap-12 lg:grid-cols-2 lg:gap-12">
 
             <!-- LEFT PANEL: Surgical updates, not full rewrites -->
             <div class="flex min-w-0 flex-col">
-              <p class="max-w-[56ch] text-[16px] leading-[1.68] text-g-ink-body text-pretty sm:text-[17px]">
+              <p class="max-w-[56ch] text-[15.5px] leading-[1.66] text-g-ink-body text-pretty sm:text-[17px]">
                 1. Surgical updates, not full rewrites. When you want to change something in your video, we do not regenerate all 1,000 lines of code from scratch. We only update the exact lines that need to change.
               </p>
 
-              <div class="mt-6 flex-1 rounded-[18px] border border-[var(--g-rule)] bg-g-paper p-5 sm:p-7">
-                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--g-rule-soft)] pb-4">
-                  <span class="font-editorial text-[22px] leading-none text-g-ink">Code update scope</span>
-                  <div role="group" aria-label="Code update mode comparison" class="inline-flex flex-wrap rounded-full border border-[var(--g-rule)] bg-g-cream-light p-1">
+              <div class="mt-4 flex-1 rounded-2xl border border-[var(--g-rule)] bg-g-paper p-4 sm:mt-6 sm:rounded-[18px] sm:p-7">
+                <div class="flex flex-col gap-3 border-b border-[var(--g-rule-soft)] pb-3.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:pb-4">
+                  <span class="font-editorial text-[21px] leading-none text-g-ink sm:text-[22px]">Code update scope</span>
+                  <div role="group" aria-label="Code update mode comparison" class="grid w-full grid-cols-2 gap-1 rounded-xl border border-[var(--g-rule)] bg-g-cream-light p-1 sm:inline-flex sm:w-auto sm:rounded-full">
                     <button
                       id="modeFullBtn"
                       type="button"
                       aria-pressed="false"
-                      class="min-h-[36px] rounded-full px-3 text-[12.5px] font-medium text-g-ink-muted transition-colors hover:text-g-ink sm:px-3.5 sm:text-[13px]"
+                      class="min-h-[38px] rounded-lg px-2 py-1.5 text-center text-[11.5px] font-medium leading-tight text-g-ink-muted transition-colors hover:text-g-ink sm:min-h-[36px] sm:rounded-full sm:px-3.5 sm:text-[13px]"
                     >
                       Traditional AI Rewrite
                     </button>
@@ -414,7 +461,7 @@
                       id="modeSurgicalBtn"
                       type="button"
                       aria-pressed="true"
-                      class="min-h-[36px] rounded-full bg-g-blue px-3 text-[12.5px] font-medium text-g-white transition-colors sm:px-3.5 sm:text-[13px]"
+                      class="min-h-[38px] rounded-lg bg-g-blue px-2 py-1.5 text-center text-[11.5px] font-medium leading-tight text-g-white transition-colors sm:min-h-[36px] sm:rounded-full sm:px-3.5 sm:text-[13px]"
                     >
                       Gamana Surgical Update
                     </button>
@@ -422,38 +469,38 @@
                 </div>
 
                 <!-- 8 strictly left-aligned code lines in DM Sans tabular-nums -->
-                <div class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-[1fr_auto] sm:items-center">
-                  <div id="codeLinesContainer" class="space-y-2 tabular-nums">
-                    <div class="code-row flex items-center gap-4 rounded-lg border border-transparent px-3 py-1.5" data-line="1">
-                      <span class="w-4 text-right text-[13px] text-g-ink-muted">1</span>
+                <div class="mt-4 grid grid-cols-1 gap-3.5 sm:mt-5 sm:grid-cols-[1fr_auto] sm:items-center sm:gap-4">
+                  <div id="codeLinesContainer" class="space-y-1.5 tabular-nums sm:space-y-2">
+                    <div class="code-row flex items-center gap-3 rounded-lg border border-transparent px-2.5 py-1.5 sm:gap-4 sm:px-3" data-line="1">
+                      <span class="w-4 text-right text-[12px] text-g-ink-muted sm:text-[13px]">1</span>
                       <div class="code-line-bar h-2 w-[78%] rounded-full bg-g-ink/20"></div>
                     </div>
-                    <div class="code-row flex items-center gap-4 rounded-lg border border-transparent px-3 py-1.5" data-line="2">
-                      <span class="w-4 text-right text-[13px] text-g-ink-muted">2</span>
+                    <div class="code-row flex items-center gap-3 rounded-lg border border-transparent px-2.5 py-1.5 sm:gap-4 sm:px-3" data-line="2">
+                      <span class="w-4 text-right text-[12px] text-g-ink-muted sm:text-[13px]">2</span>
                       <div class="code-line-bar h-2 w-[54%] rounded-full bg-g-ink/20"></div>
                     </div>
-                    <div class="code-row flex items-center gap-4 rounded-lg border border-transparent px-3 py-1.5" data-line="3">
-                      <span class="w-4 text-right text-[13px] text-g-ink-muted">3</span>
+                    <div class="code-row flex items-center gap-3 rounded-lg border border-transparent px-2.5 py-1.5 sm:gap-4 sm:px-3" data-line="3">
+                      <span class="w-4 text-right text-[12px] text-g-ink-muted sm:text-[13px]">3</span>
                       <div class="code-line-bar h-2 w-[68%] rounded-full bg-g-ink/20"></div>
                     </div>
-                    <div class="code-row flex items-center gap-4 rounded-lg border border-g-blue/35 bg-g-blue/10 px-3 py-1.5" data-line="4">
-                      <span class="w-4 text-right text-[13px] font-medium text-g-ink">4</span>
+                    <div class="code-row flex items-center gap-3 rounded-lg border border-g-blue/35 bg-g-blue/10 px-2.5 py-1.5 sm:gap-4 sm:px-3" data-line="4">
+                      <span class="w-4 text-right text-[12px] font-medium text-g-ink sm:text-[13px]">4</span>
                       <div class="code-line-bar h-2 w-[62%] rounded-full bg-g-blue"></div>
                     </div>
-                    <div class="code-row flex items-center gap-4 rounded-lg border border-g-blue/35 bg-g-blue/10 px-3 py-1.5" data-line="5">
-                      <span class="w-4 text-right text-[13px] font-medium text-g-ink">5</span>
+                    <div class="code-row flex items-center gap-3 rounded-lg border border-g-blue/35 bg-g-blue/10 px-2.5 py-1.5 sm:gap-4 sm:px-3" data-line="5">
+                      <span class="w-4 text-right text-[12px] font-medium text-g-ink sm:text-[13px]">5</span>
                       <div class="code-line-bar h-2 w-[84%] rounded-full bg-g-blue"></div>
                     </div>
-                    <div class="code-row flex items-center gap-4 rounded-lg border border-transparent px-3 py-1.5" data-line="6">
-                      <span class="w-4 text-right text-[13px] text-g-ink-muted">6</span>
+                    <div class="code-row flex items-center gap-3 rounded-lg border border-transparent px-2.5 py-1.5 sm:gap-4 sm:px-3" data-line="6">
+                      <span class="w-4 text-right text-[12px] text-g-ink-muted sm:text-[13px]">6</span>
                       <div class="code-line-bar h-2 w-[58%] rounded-full bg-g-ink/20"></div>
                     </div>
-                    <div class="code-row flex items-center gap-4 rounded-lg border border-transparent px-3 py-1.5" data-line="7">
-                      <span class="w-4 text-right text-[13px] text-g-ink-muted">7</span>
+                    <div class="code-row flex items-center gap-3 rounded-lg border border-transparent px-2.5 py-1.5 sm:gap-4 sm:px-3" data-line="7">
+                      <span class="w-4 text-right text-[12px] text-g-ink-muted sm:text-[13px]">7</span>
                       <div class="code-line-bar h-2 w-[74%] rounded-full bg-g-ink/20"></div>
                     </div>
-                    <div class="code-row flex items-center gap-4 rounded-lg border border-transparent px-3 py-1.5" data-line="8">
-                      <span class="w-4 text-right text-[13px] text-g-ink-muted">8</span>
+                    <div class="code-row flex items-center gap-3 rounded-lg border border-transparent px-2.5 py-1.5 sm:gap-4 sm:px-3" data-line="8">
+                      <span class="w-4 text-right text-[12px] text-g-ink-muted sm:text-[13px]">8</span>
                       <div class="code-line-bar h-2 w-[66%] rounded-full bg-g-ink/20"></div>
                     </div>
                   </div>
@@ -463,7 +510,7 @@
                     <svg width="14" height="54" viewBox="0 0 14 54" fill="none" class="hidden shrink-0 text-g-blue sm:block" aria-hidden="true">
                       <path d="M1 2C6 2 7 5 7 10V21C7 24.5 9.5 27 13 27C9.5 27 7 29.5 7 33V44C7 49 6 52 1 52" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
                     </svg>
-                    <p id="codeUpdateCaption" class="rounded-lg border border-[var(--g-rule)] bg-g-cream-light px-3 py-2 text-[13px] leading-[1.4] text-g-ink">
+                    <p id="codeUpdateCaption" class="w-full rounded-lg border border-[var(--g-rule)] bg-g-cream-light px-3 py-2 text-center text-[13px] leading-[1.4] text-g-ink sm:w-auto sm:text-left">
                       Only lines 4 and 5 updated
                     </p>
                   </div>
@@ -473,20 +520,20 @@
 
             <!-- RIGHT PANEL: Economies of scale / Reusable Motion Templates -->
             <div class="flex min-w-0 flex-col">
-              <p class="max-w-[56ch] text-[16px] leading-[1.68] text-g-ink-body text-pretty sm:text-[17px]">
+              <p class="max-w-[56ch] text-[15.5px] leading-[1.66] text-g-ink-body text-pretty sm:text-[17px]">
                 2. Economies of scale. In the long run, we will generate minimal code using AI models. We will learn from what has already been built and rely on reusable code templates that we just tweak. Quality stays the same, while costs drop sharply.
               </p>
 
-              <div class="mt-6 flex flex-1 flex-col rounded-[18px] border border-[var(--g-rule)] bg-g-paper p-5 sm:p-7">
-                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--g-rule-soft)] pb-4">
-                  <span class="font-editorial text-[22px] leading-none text-g-ink">Reusable Motion Templates</span>
-                  <div role="tablist" aria-label="Reusable motion templates" class="inline-flex flex-wrap gap-1.5">
+              <div class="mt-4 flex flex-1 flex-col rounded-2xl border border-[var(--g-rule)] bg-g-paper p-4 sm:mt-6 sm:rounded-[18px] sm:p-7">
+                <div class="flex flex-col gap-3 border-b border-[var(--g-rule-soft)] pb-3.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:pb-4">
+                  <span class="font-editorial text-[21px] leading-none text-g-ink sm:text-[22px]">Reusable Motion Templates</span>
+                  <div role="tablist" aria-label="Reusable motion templates" class="grid w-full grid-cols-3 gap-1.5 sm:inline-flex sm:w-auto">
                     <button
                       type="button"
                       role="tab"
                       aria-selected="true"
                       data-template="arc"
-                      class="template-tab min-h-[36px] rounded-full bg-g-blue px-3.5 text-[13px] font-medium text-g-white transition-colors"
+                      class="template-tab min-h-[38px] rounded-xl bg-g-blue px-2 py-1.5 text-center text-[11.5px] font-medium leading-tight text-g-white transition-colors sm:min-h-[36px] sm:rounded-full sm:px-3.5 sm:text-[13px]"
                     >
                       Timeline Arc
                     </button>
@@ -495,7 +542,7 @@
                       role="tab"
                       aria-selected="false"
                       data-template="metric"
-                      class="template-tab min-h-[36px] rounded-full border border-[var(--g-rule)] bg-g-cream-light px-3.5 text-[13px] font-medium text-g-ink-muted transition-colors hover:text-g-ink"
+                      class="template-tab min-h-[38px] rounded-xl border border-[var(--g-rule)] bg-g-cream-light px-2 py-1.5 text-center text-[11.5px] font-medium leading-tight text-g-ink-muted transition-colors hover:text-g-ink sm:min-h-[36px] sm:rounded-full sm:px-3.5 sm:text-[13px]"
                     >
                       Metric Callout
                     </button>
@@ -504,7 +551,7 @@
                       role="tab"
                       aria-selected="false"
                       data-template="bar"
-                      class="template-tab min-h-[36px] rounded-full border border-[var(--g-rule)] bg-g-cream-light px-3.5 text-[13px] font-medium text-g-ink-muted transition-colors hover:text-g-ink"
+                      class="template-tab min-h-[38px] rounded-xl border border-[var(--g-rule)] bg-g-cream-light px-2 py-1.5 text-center text-[11.5px] font-medium leading-tight text-g-ink-muted transition-colors hover:text-g-ink sm:min-h-[36px] sm:rounded-full sm:px-3.5 sm:text-[13px]"
                     >
                       Bar Comparison
                     </button>
@@ -512,13 +559,13 @@
                 </div>
 
                 <!-- Modular Preview Stage -->
-                <div class="mt-5 flex flex-1 flex-col justify-between rounded-xl border border-[var(--g-rule-soft)] bg-g-cream-light/70 p-4 sm:p-5">
-                  <div class="flex flex-wrap items-center justify-between gap-2 text-[12px] text-g-ink-muted">
-                    <span id="templateBadge">Template 01: Timeline Arc</span>
+                <div class="mt-4 flex flex-1 flex-col justify-between rounded-xl border border-[var(--g-rule-soft)] bg-g-cream-light/70 p-3.5 sm:mt-5 sm:p-5">
+                  <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[11.5px] text-g-ink-muted sm:text-[12px]">
+                    <span id="templateBadge" class="font-medium text-g-ink">Template 01: Timeline Arc</span>
                     <span>Tweak text, values, and colors</span>
                   </div>
 
-                  <div class="my-4 flex min-h-[190px] w-full items-center justify-center">
+                  <div class="my-3 flex min-h-[156px] w-full items-center justify-center sm:my-4 sm:min-h-[190px]">
 
                     <!-- TEMPLATE 1: TIMELINE ARC (Exact mathematical Bezier coordinates: M 45 104 Q 180 14 315 104) -->
                     <svg id="tplViewArc" viewBox="0 0 360 154" class="h-auto w-full max-w-[360px]" role="img" aria-label="Timeline arc template showing 2016, Launch, Adoption, and Scale aligned along an arc">
@@ -546,14 +593,14 @@
 
                     <!-- TEMPLATE 2: METRIC CALLOUT (Clean responsive HTML/Flex card with generous inner padding) -->
                     <div id="tplViewMetric" class="hidden w-full max-w-[340px]">
-                      <div class="flex w-full items-center gap-5 rounded-2xl border border-[var(--g-rule)] bg-g-paper px-7 py-6">
-                        <svg width="68" height="68" viewBox="0 0 68 68" class="shrink-0" role="img" aria-label="Progress ring indicator">
+                      <div class="flex w-full items-center gap-4 rounded-2xl border border-[var(--g-rule)] bg-g-paper px-4 py-4 sm:gap-5 sm:px-7 sm:py-6">
+                        <svg viewBox="0 0 68 68" class="h-14 w-14 shrink-0 sm:h-[68px] sm:w-[68px]" role="img" aria-label="Progress ring indicator">
                           <circle cx="34" cy="34" r="26" fill="none" stroke="#073A91" stroke-opacity="0.16" stroke-width="5.5" />
                           <circle cx="34" cy="34" r="26" fill="none" stroke="#0846B5" stroke-width="5.5" stroke-dasharray="128 164" stroke-linecap="round" transform="rotate(-90 34 34)" />
                         </svg>
                         <div class="min-w-0 flex-1">
-                          <div class="text-[28px] font-medium leading-tight tracking-[-0.02em] text-g-blue-deep tabular-nums">12.4B</div>
-                          <p class="mt-1.5 text-[13.5px] leading-[1.35] text-g-ink-muted">
+                          <div class="text-[24px] font-medium leading-tight tracking-[-0.02em] text-g-blue-deep tabular-nums sm:text-[28px]">12.4B</div>
+                          <p class="mt-1 text-[13px] leading-[1.35] text-g-ink-muted sm:mt-1.5 sm:text-[13.5px]">
                             Monthly transactions adapted
                           </p>
                         </div>
@@ -561,22 +608,22 @@
                     </div>
 
                     <!-- TEMPLATE 3: BAR COMPARISON (Clean cobalt vertical bars with generous padding) -->
-                    <div id="tplViewBar" class="hidden w-full max-w-[340px] px-3 py-2">
-                      <div class="flex h-[140px] items-end justify-between gap-4 border-b border-[var(--g-rule)] px-4 pb-2">
+                    <div id="tplViewBar" class="hidden w-full max-w-[340px] px-1 py-1 sm:px-3 sm:py-2">
+                      <div class="flex h-[124px] items-end justify-between gap-3 border-b border-[var(--g-rule)] px-3 pb-2 sm:h-[140px] sm:gap-4 sm:px-4">
                         <div class="flex flex-1 flex-col items-center gap-2">
-                          <div class="bar-anim w-full max-w-[42px] rounded-t-md bg-g-blue/35" style="height: 44px;"></div>
+                          <div class="bar-anim w-full max-w-[42px] rounded-t-md bg-g-blue/35" style="height: 38px;"></div>
                         </div>
                         <div class="flex flex-1 flex-col items-center gap-2">
-                          <div class="bar-anim w-full max-w-[42px] rounded-t-md bg-g-blue/55" style="height: 68px;"></div>
+                          <div class="bar-anim w-full max-w-[42px] rounded-t-md bg-g-blue/55" style="height: 60px;"></div>
                         </div>
                         <div class="flex flex-1 flex-col items-center gap-2">
-                          <div class="bar-anim w-full max-w-[42px] rounded-t-md bg-g-blue/80" style="height: 94px;"></div>
+                          <div class="bar-anim w-full max-w-[42px] rounded-t-md bg-g-blue/80" style="height: 84px;"></div>
                         </div>
                         <div class="flex flex-1 flex-col items-center gap-2">
-                          <div class="bar-anim w-full max-w-[42px] rounded-t-md bg-g-blue-deep" style="height: 120px;"></div>
+                          <div class="bar-anim w-full max-w-[42px] rounded-t-md bg-g-blue-deep" style="height: 108px;"></div>
                         </div>
                       </div>
-                      <div class="mt-2.5 flex justify-between px-4 text-[12px] text-g-ink-muted tabular-nums">
+                      <div class="mt-2 flex justify-between px-3 text-[12px] text-g-ink-muted tabular-nums sm:mt-2.5 sm:px-4">
                         <span class="flex-1 text-center">Q1</span>
                         <span class="flex-1 text-center">Q2</span>
                         <span class="flex-1 text-center">Q3</span>
@@ -586,7 +633,7 @@
 
                   </div>
 
-                  <p class="border-t border-[var(--g-rule-soft)] pt-3 text-[13px] text-g-ink-muted">
+                  <p class="border-t border-[var(--g-rule-soft)] pt-2.5 text-[12.5px] text-g-ink-muted sm:pt-3 sm:text-[13px]">
                     One reusable template, adapted for each script
                   </p>
                 </div>
@@ -595,8 +642,8 @@
           </div>
 
           <!-- Closing Paragraph for Section 3 -->
-          <div class="mt-16 border-t border-[var(--g-rule)] pt-12 sm:mt-20 sm:pt-14">
-            <p class="max-w-[64ch] text-[17px] leading-[1.7] text-g-ink-body text-pretty sm:text-[19px]">
+          <div class="mt-10 border-t border-[var(--g-rule)] pt-8 sm:mt-18 sm:pt-12 lg:mt-20 lg:pt-14">
+            <p class="max-w-[64ch] text-[15.5px] leading-[1.68] text-g-ink-body text-pretty sm:text-[19px] sm:leading-[1.7]">
               Think of Gamana as Higgsfield AI, but for motion graphics. We do not train AI models. We sit on top of them, guiding the models so creators get real motion graphics instead of messy outputs. With built-in controls and presets, you get clean results in far fewer tries than starting from a blank chat box.
             </p>
           </div>
@@ -608,59 +655,62 @@
          SECTION 4: How it works
          Connected 4-step editorial workflow with strict product accuracy
          =================================================================== -->
-    <section id="how-it-works" class="w-full border-t border-[var(--g-rule)] bg-g-cream py-20 sm:py-28 lg:py-36">
-      <div class="mx-auto max-w-[1360px] px-5 sm:px-8 lg:px-14">
+    <section id="how-it-works" class="w-full border-t border-[var(--g-rule)] bg-g-cream py-12 sm:py-24 lg:py-36">
+      <div class="mx-auto max-w-[1360px] px-4 sm:px-8 lg:px-14">
         <div class="max-w-[680px]">
           <h2 class="section-heading font-normal text-g-ink">How it works</h2>
         </div>
 
         <!-- Preliminary Prerequisite OUTSIDE Gamana -->
-        <div class="mt-10 rounded-2xl border border-dashed border-[var(--g-rule)] bg-g-cream-light/70 px-5 py-4 sm:mt-12 sm:px-6 sm:py-5">
+        <div class="mt-6 rounded-2xl border border-dashed border-[var(--g-rule)] bg-g-cream-light/70 p-4 sm:mt-10 sm:px-6 sm:py-5 lg:mt-12">
           <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-            <span class="text-[12px] font-medium uppercase tracking-[0.06em] text-g-ink-muted">
+            <span class="text-[11.5px] font-medium uppercase tracking-[0.06em] text-g-ink-muted sm:text-[12px]">
               Before Gamana (outside the platform)
             </span>
-            <div class="flex flex-wrap items-center gap-2 text-[13px] text-g-ink sm:gap-3 sm:text-[14px]">
-              <span class="rounded-full border border-[var(--g-rule)] bg-g-paper px-3.5 py-1.5">Cleaned-up 144p cut</span>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="text-g-ink-muted" aria-hidden="true">
+            <div class="flex flex-col items-stretch gap-1.5 text-[13px] text-g-ink sm:flex-row sm:flex-wrap sm:items-center sm:gap-2.5 sm:text-[14px]">
+              <span class="rounded-xl border border-[var(--g-rule)] bg-g-paper px-3.5 py-2 text-center sm:rounded-full sm:py-1.5 sm:text-left">Cleaned-up 144p cut</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="mx-auto rotate-90 text-g-ink-muted sm:mx-0 sm:rotate-0" aria-hidden="true">
                 <line x1="5" y1="12" x2="19" y2="12" />
                 <polyline points="12 5 19 12 12 19" />
               </svg>
-              <span class="rounded-full border border-[var(--g-rule)] bg-g-paper px-3.5 py-1.5">Any free AI model</span>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="text-g-ink-muted" aria-hidden="true">
+              <span class="rounded-xl border border-[var(--g-rule)] bg-g-paper px-3.5 py-2 text-center sm:rounded-full sm:py-1.5 sm:text-left">Any free AI model</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="mx-auto rotate-90 text-g-ink-muted sm:mx-0 sm:rotate-0" aria-hidden="true">
                 <line x1="5" y1="12" x2="19" y2="12" />
                 <polyline points="12 5 19 12 12 19" />
               </svg>
-              <span class="rounded-full bg-g-blue px-3.5 py-1.5 font-medium text-g-white">script_timestamps.txt</span>
+              <span class="rounded-xl bg-g-blue px-3.5 py-2 text-center font-medium text-g-white sm:rounded-full sm:py-1.5 sm:text-left">script_timestamps.txt</span>
             </div>
           </div>
         </div>
 
-        <!-- Connected 4-Step Vertical Guide Journey -->
-        <div class="relative mt-12 sm:mt-16">
-          <!-- Continuous hairline vertical path -->
-          <div class="pointer-events-none absolute top-4 bottom-4 left-[15px] w-px bg-[var(--g-rule)] sm:left-[19px]" aria-hidden="true"></div>
+        <!-- Connected 4-Step Vertical Guide Journey (Full-width cards on mobile, left rail on sm+) -->
+        <div class="relative mt-10 sm:mt-16">
+          <!-- Continuous hairline vertical path on sm+ -->
+          <div class="pointer-events-none hidden sm:block sm:absolute sm:top-4 sm:bottom-4 sm:left-[19px] sm:w-px sm:bg-[var(--g-rule)]" aria-hidden="true"></div>
 
-          <div class="space-y-16 sm:space-y-20">
+          <div class="space-y-10 sm:space-y-16 lg:space-y-20">
 
             <!-- STEP 1: Upload timestamped .txt transcript -->
-            <div class="relative pl-11 sm:pl-16">
-              <div class="absolute top-0 left-0 flex h-8 w-8 items-center justify-center rounded-full border border-g-ink bg-g-cream text-[13px] font-medium text-g-ink tabular-nums sm:h-10 sm:w-10 sm:text-[14px]">
-                01
+            <div class="relative sm:pl-16">
+              <div class="mb-3 flex items-center gap-3 sm:mb-0">
+                <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-g-ink bg-g-cream text-[13px] font-medium text-g-ink tabular-nums sm:absolute sm:top-0 sm:left-0 sm:h-10 sm:w-10 sm:text-[14px]">
+                  01
+                </div>
+                <div class="h-px flex-1 bg-[var(--g-rule-soft)] sm:hidden" aria-hidden="true"></div>
               </div>
-              <div class="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-12">
+              <div class="grid grid-cols-1 items-start gap-5 sm:gap-8 lg:grid-cols-12 lg:gap-12">
                 <div class="min-w-0 lg:col-span-5">
-                  <p class="text-[17px] leading-[1.68] text-g-ink-body text-pretty sm:text-[18px]">
+                  <p class="text-[15.5px] leading-[1.66] text-g-ink-body text-pretty sm:text-[18px] sm:leading-[1.68]">
                     Upload your time-stamped transcript. That is just your script with exact timestamps. Most video editors generate this automatically nowadays. For better accuracy, export your cleaned-up cut in 144p and drop it into any free AI model to get the file.
                   </p>
                 </div>
 
                 <!-- Step 1 Visual: .txt file preview ONLY -->
                 <div class="min-w-0 lg:col-span-7">
-                  <div class="rounded-[18px] border border-[var(--g-rule)] bg-g-paper p-5 sm:p-6">
-                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--g-rule-soft)] pb-3.5">
-                      <div class="flex items-center gap-2.5 text-g-ink">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <div class="rounded-2xl border border-[var(--g-rule)] bg-g-paper p-4 sm:rounded-[18px] sm:p-6">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--g-rule-soft)] pb-3 sm:pb-3.5">
+                      <div class="flex items-center gap-2 text-g-ink sm:gap-2.5">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                           <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
                           <polyline points="14 2 14 8 20 8" />
                           <line x1="8" y1="13" x2="16" y2="13" />
@@ -668,23 +718,23 @@
                         </svg>
                         <span class="text-[14px] font-medium">transcript.txt</span>
                       </div>
-                      <span class="rounded-full bg-g-cream-light px-3 py-1 text-[12px] text-g-ink-muted">Timestamped .txt file only</span>
+                      <span class="rounded-full bg-g-cream-light px-2.5 py-1 text-[11.5px] text-g-ink-muted sm:px-3 sm:text-[12px]">Timestamped .txt file only</span>
                     </div>
 
-                    <div class="mt-4 space-y-2.5 text-[14px] leading-[1.55] tabular-nums sm:text-[15px]">
-                      <div class="flex gap-4">
+                    <div class="mt-3.5 space-y-2.5 text-[13.5px] leading-[1.52] tabular-nums sm:mt-4 sm:text-[15px] sm:leading-[1.55]">
+                      <div class="flex gap-3 sm:gap-4">
                         <span class="shrink-0 font-medium text-g-ink">00:00</span>
                         <span class="text-g-ink-body">What is UPI? Today, let us break it down.</span>
                       </div>
-                      <div class="flex gap-4">
+                      <div class="flex gap-3 sm:gap-4">
                         <span class="shrink-0 font-medium text-g-ink">00:14</span>
                         <span class="text-g-ink-body">It started as a simple idea to unify payments...</span>
                       </div>
-                      <div class="flex gap-4">
+                      <div class="flex gap-3 sm:gap-4">
                         <span class="shrink-0 font-medium text-g-ink">00:38</span>
                         <span class="text-g-ink-body">But the real turning point happened next...</span>
                       </div>
-                      <div class="flex gap-4">
+                      <div class="flex gap-3 sm:gap-4">
                         <span class="shrink-0 font-medium text-g-ink">01:12</span>
                         <span class="text-g-ink-body">Within a few years, it scaled nationwide...</span>
                       </div>
@@ -695,35 +745,38 @@
             </div>
 
             <!-- STEP 2: Select ONE section at a time (Interactive) -->
-            <div class="relative pl-11 sm:pl-16">
-              <div class="absolute top-0 left-0 flex h-8 w-8 items-center justify-center rounded-full border border-g-ink bg-g-cream text-[13px] font-medium text-g-ink tabular-nums sm:h-10 sm:w-10 sm:text-[14px]">
-                02
+            <div class="relative sm:pl-16">
+              <div class="mb-3 flex items-center gap-3 sm:mb-0">
+                <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-g-ink bg-g-cream text-[13px] font-medium text-g-ink tabular-nums sm:absolute sm:top-0 sm:left-0 sm:h-10 sm:w-10 sm:text-[14px]">
+                  02
+                </div>
+                <div class="h-px flex-1 bg-[var(--g-rule-soft)] sm:hidden" aria-hidden="true"></div>
               </div>
-              <div class="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-12">
+              <div class="grid grid-cols-1 items-start gap-5 sm:gap-8 lg:grid-cols-12 lg:gap-12">
                 <div class="min-w-0 lg:col-span-5">
-                  <p class="text-[17px] leading-[1.68] text-g-ink-body text-pretty sm:text-[18px]">
+                  <p class="text-[15.5px] leading-[1.66] text-g-ink-body text-pretty sm:text-[18px] sm:leading-[1.68]">
                     Select the section. Right after you upload it, Gamana lists every explainer part that needs motion graphics. Pick any section from the list, or add your own if it is not there.
                   </p>
                 </div>
 
                 <!-- Step 2 Interactive Visual: Single-selection list (Text titles & timestamps ONLY) -->
                 <div class="min-w-0 lg:col-span-7">
-                  <div class="rounded-[18px] border border-[var(--g-rule)] bg-g-paper p-5 sm:p-6">
-                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--g-rule-soft)] pb-3.5">
+                  <div class="rounded-2xl border border-[var(--g-rule)] bg-g-paper p-4 sm:rounded-[18px] sm:p-6">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--g-rule-soft)] pb-3 sm:pb-3.5">
                       <span class="text-[14px] font-medium text-g-ink">Detected explainer sections</span>
-                      <span class="text-[12px] text-g-ink-muted">One section at a time</span>
+                      <span class="text-[11.5px] text-g-ink-muted sm:text-[12px]">One section at a time</span>
                     </div>
 
-                    <div id="sectionList" role="radiogroup" aria-label="Detected explainer sections" class="mt-4 space-y-2">
+                    <div id="sectionList" role="radiogroup" aria-label="Detected explainer sections" class="mt-3.5 space-y-2 sm:mt-4">
                       <!-- Rendered via JS -->
                     </div>
 
                     <!-- Add your own section control -->
-                    <div class="mt-4 border-t border-[var(--g-rule-soft)] pt-3.5">
+                    <div class="mt-3.5 border-t border-[var(--g-rule-soft)] pt-3 sm:mt-4 sm:pt-3.5">
                       <button
                         id="toggleAddSectionBtn"
                         type="button"
-                        class="inline-flex min-h-[44px] items-center gap-2 text-[13px] font-medium text-g-ink transition-opacity hover:opacity-75"
+                        class="inline-flex min-h-[44px] items-center gap-2 text-[13.5px] font-medium text-g-ink transition-opacity hover:opacity-75"
                       >
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
                           <line x1="12" y1="5" x2="12" y2="19" />
@@ -738,18 +791,18 @@
                           type="text"
                           placeholder="Section title (e.g. Market dominance)"
                           aria-label="Custom section title"
-                          class="min-h-[44px] min-w-0 flex-1 rounded-lg border border-[var(--g-rule)] bg-g-cream-light/50 px-3.5 text-[14px] text-g-ink placeholder:text-g-ink-muted/80"
+                          class="min-h-[44px] min-w-0 flex-1 rounded-xl border border-[var(--g-rule)] bg-g-cream-light/50 px-3.5 text-[16px] text-g-ink placeholder:text-g-ink-muted/80 sm:rounded-lg sm:text-[14px]"
                         />
                         <input
                           id="customSectionTime"
                           type="text"
                           placeholder="01:47 - 02:10"
                           aria-label="Custom section timestamp range"
-                          class="min-h-[44px] w-full rounded-lg border border-[var(--g-rule)] bg-g-cream-light/50 px-3.5 text-[14px] text-g-ink tabular-nums placeholder:text-g-ink-muted/80 sm:w-36"
+                          class="min-h-[44px] w-full rounded-xl border border-[var(--g-rule)] bg-g-cream-light/50 px-3.5 text-[16px] text-g-ink tabular-nums placeholder:text-g-ink-muted/80 sm:w-36 sm:rounded-lg sm:text-[14px]"
                         />
                         <button
                           type="submit"
-                          class="min-h-[44px] shrink-0 rounded-lg bg-g-blue px-4 text-[13px] font-medium text-g-white transition-opacity hover:opacity-90"
+                          class="min-h-[44px] shrink-0 rounded-xl bg-g-blue px-4 text-[14px] font-medium text-g-white transition-opacity hover:opacity-90 active:scale-[0.98] sm:rounded-lg sm:text-[13px]"
                         >
                           Add
                         </button>
@@ -762,36 +815,39 @@
             </div>
 
             <!-- STEP 3: Choose a proven style or describe a new one (Interactive) -->
-            <div class="relative pl-11 sm:pl-16">
-              <div class="absolute top-0 left-0 flex h-8 w-8 items-center justify-center rounded-full border border-g-ink bg-g-cream text-[13px] font-medium text-g-ink tabular-nums sm:h-10 sm:w-10 sm:text-[14px]">
-                03
+            <div class="relative sm:pl-16">
+              <div class="mb-3 flex items-center gap-3 sm:mb-0">
+                <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-g-ink bg-g-cream text-[13px] font-medium text-g-ink tabular-nums sm:absolute sm:top-0 sm:left-0 sm:h-10 sm:w-10 sm:text-[14px]">
+                  03
+                </div>
+                <div class="h-px flex-1 bg-[var(--g-rule-soft)] sm:hidden" aria-hidden="true"></div>
               </div>
-              <div class="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-12">
+              <div class="grid grid-cols-1 items-start gap-5 sm:gap-8 lg:grid-cols-12 lg:gap-12">
                 <div class="min-w-0 lg:col-span-5">
-                  <p class="text-[17px] leading-[1.68] text-g-ink-body text-pretty sm:text-[18px]">
+                  <p class="text-[15.5px] leading-[1.66] text-g-ink-body text-pretty sm:text-[18px] sm:leading-[1.68]">
                     Choose a proven style. Gamana immediately shows you pre-made motion graphic styles, including the names of YouTube channels that use them, such as Vox and Johnny Harris. Pick one of those styles, or describe a new one.
                   </p>
                 </div>
 
                 <!-- Step 3 Interactive Visual: Built-in styles + Custom direction input -->
                 <div class="min-w-0 lg:col-span-7">
-                  <div class="rounded-[18px] border border-[var(--g-rule)] bg-g-paper p-5 sm:p-6">
-                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--g-rule-soft)] pb-3.5">
+                  <div class="rounded-2xl border border-[var(--g-rule)] bg-g-paper p-4 sm:rounded-[18px] sm:p-6">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--g-rule-soft)] pb-3 sm:pb-3.5">
                       <span class="text-[14px] font-medium text-g-ink">Visual direction</span>
-                      <span class="text-[12px] text-g-ink-muted">Built-in presets or custom style</span>
+                      <span class="text-[11.5px] text-g-ink-muted sm:text-[12px]">Built-in presets or custom style</span>
                     </div>
 
-                    <div role="radiogroup" aria-label="Built-in motion graphic styles" class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                    <div role="radiogroup" aria-label="Built-in motion graphic styles" class="mt-3.5 grid grid-cols-1 gap-2.5 sm:mt-4 sm:grid-cols-3 sm:gap-3">
                       <!-- Preset 1: Vox -->
                       <button
                         type="button"
                         role="radio"
                         aria-checked="true"
                         data-style="Vox"
-                        class="style-option flex flex-col items-start rounded-xl border border-g-blue bg-g-blue/[0.06] p-3.5 text-left transition-colors"
+                        class="style-option flex flex-row items-center gap-3.5 rounded-xl border border-g-blue bg-g-blue/[0.06] p-3 text-left transition-colors sm:flex-col sm:items-start sm:gap-0 sm:p-3.5"
                       >
-                        <div class="mb-3 flex h-16 w-full items-center justify-center rounded-lg bg-g-cream-light">
-                          <svg viewBox="0 0 120 56" class="h-full w-full p-2" aria-hidden="true">
+                        <div class="flex h-12 w-20 shrink-0 items-center justify-center rounded-lg bg-g-cream-light sm:mb-3 sm:h-16 sm:w-full">
+                          <svg viewBox="0 0 120 56" class="h-full w-full p-1.5 sm:p-2" aria-hidden="true">
                             <rect x="12" y="30" width="14" height="18" rx="2" fill="#0846B5" fill-opacity="0.45" />
                             <rect x="32" y="20" width="14" height="28" rx="2" fill="#0846B5" fill-opacity="0.7" />
                             <rect x="52" y="10" width="14" height="38" rx="2" fill="#06358F" />
@@ -800,8 +856,10 @@
                             <line x1="78" y1="36" x2="94" y2="36" stroke="#073A91" stroke-opacity="0.45" stroke-width="1.5" />
                           </svg>
                         </div>
-                        <span class="text-[14px] font-medium text-g-ink">Vox</span>
-                        <span class="mt-0.5 text-[12px] text-g-ink-muted">Editorial data visuals</span>
+                        <div class="min-w-0">
+                          <span class="block text-[14px] font-medium text-g-ink">Vox</span>
+                          <span class="mt-0.5 block text-[12px] text-g-ink-muted">Editorial data visuals</span>
+                        </div>
                       </button>
 
                       <!-- Preset 2: Johnny Harris -->
@@ -810,10 +868,10 @@
                         role="radio"
                         aria-checked="false"
                         data-style="Johnny Harris"
-                        class="style-option flex flex-col items-start rounded-xl border border-[var(--g-rule)] bg-g-cream-light/35 p-3.5 text-left transition-colors hover:border-g-ink/50"
+                        class="style-option flex flex-row items-center gap-3.5 rounded-xl border border-[var(--g-rule)] bg-g-cream-light/35 p-3 text-left transition-colors hover:border-g-ink/50 sm:flex-col sm:items-start sm:gap-0 sm:p-3.5"
                       >
-                        <div class="mb-3 flex h-16 w-full items-center justify-center rounded-lg bg-g-cream-light">
-                          <svg viewBox="0 0 120 56" class="h-full w-full p-2" aria-hidden="true">
+                        <div class="flex h-12 w-20 shrink-0 items-center justify-center rounded-lg bg-g-cream-light sm:mb-3 sm:h-16 sm:w-full">
+                          <svg viewBox="0 0 120 56" class="h-full w-full p-1.5 sm:p-2" aria-hidden="true">
                             <path d="M12 42 Q 44 10, 74 28 T 108 14" fill="none" stroke="#06358F" stroke-width="2" stroke-dasharray="4 3" />
                             <circle cx="12" cy="42" r="3.5" fill="#0846B5" />
                             <circle cx="62" cy="24" r="3.5" fill="#F6E9D2" stroke="#06358F" stroke-width="1.75" />
@@ -821,8 +879,10 @@
                             <line x1="12" y1="48" x2="108" y2="48" stroke="#073A91" stroke-opacity="0.2" stroke-width="1" />
                           </svg>
                         </div>
-                        <span class="text-[14px] font-medium text-g-ink">Johnny Harris</span>
-                        <span class="mt-0.5 text-[12px] text-g-ink-muted">Story-driven maps and arcs</span>
+                        <div class="min-w-0">
+                          <span class="block text-[14px] font-medium text-g-ink">Johnny Harris</span>
+                          <span class="mt-0.5 block text-[12px] text-g-ink-muted">Story-driven maps and arcs</span>
+                        </div>
                       </button>
 
                       <!-- Preset 3: Minimal Editorial -->
@@ -831,17 +891,19 @@
                         role="radio"
                         aria-checked="false"
                         data-style="Minimal Editorial"
-                        class="style-option flex flex-col items-start rounded-xl border border-[var(--g-rule)] bg-g-cream-light/35 p-3.5 text-left transition-colors hover:border-g-ink/50"
+                        class="style-option flex flex-row items-center gap-3.5 rounded-xl border border-[var(--g-rule)] bg-g-cream-light/35 p-3 text-left transition-colors hover:border-g-ink/50 sm:flex-col sm:items-start sm:gap-0 sm:p-3.5"
                       >
-                        <div class="mb-3 flex h-16 w-full items-center justify-center rounded-lg bg-g-cream-light">
-                          <svg viewBox="0 0 120 56" class="h-full w-full p-2" aria-hidden="true">
+                        <div class="flex h-12 w-20 shrink-0 items-center justify-center rounded-lg bg-g-cream-light sm:mb-3 sm:h-16 sm:w-full">
+                          <svg viewBox="0 0 120 56" class="h-full w-full p-1.5 sm:p-2" aria-hidden="true">
                             <rect x="16" y="10" width="44" height="16" rx="3" fill="#0846B5" fill-opacity="0.22" />
                             <rect x="44" y="22" width="58" height="22" rx="3" fill="#0846B5" />
                             <line x1="54" y1="33" x2="90" y2="33" stroke="#FFF8EC" stroke-width="2" stroke-linecap="round" />
                           </svg>
                         </div>
-                        <span class="text-[14px] font-medium text-g-ink">Minimal Editorial</span>
-                        <span class="mt-0.5 text-[12px] text-g-ink-muted">Clean typographic cards</span>
+                        <div class="min-w-0">
+                          <span class="block text-[14px] font-medium text-g-ink">Minimal Editorial</span>
+                          <span class="mt-0.5 block text-[12px] text-g-ink-muted">Clean typographic cards</span>
+                        </div>
                       </button>
                     </div>
 
@@ -854,7 +916,7 @@
                         id="customStyleInput"
                         type="text"
                         placeholder="e.g. Clean line diagrams with bold cobalt callouts"
-                        class="mt-1.5 min-h-[44px] w-full rounded-xl border border-[var(--g-rule)] bg-g-cream-light/50 px-4 text-[14px] text-g-ink placeholder:text-g-ink-muted/80"
+                        class="mt-1.5 min-h-[44px] w-full rounded-xl border border-[var(--g-rule)] bg-g-cream-light/50 px-3.5 text-[16px] text-g-ink placeholder:text-g-ink-muted/80 sm:px-4 sm:text-[14px]"
                       />
                     </div>
                   </div>
@@ -863,80 +925,85 @@
             </div>
 
             <!-- STEP 4: Get synced individual clip (ONLY Edit and Download Clip buttons) -->
-            <div class="relative pl-11 sm:pl-16">
-              <div class="absolute top-0 left-0 flex h-8 w-8 items-center justify-center rounded-full border border-g-ink bg-g-cream text-[13px] font-medium text-g-ink tabular-nums sm:h-10 sm:w-10 sm:text-[14px]">
-                04
+            <div class="relative sm:pl-16">
+              <div class="mb-3 flex items-center gap-3 sm:mb-0">
+                <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-g-ink bg-g-cream text-[13px] font-medium text-g-ink tabular-nums sm:absolute sm:top-0 sm:left-0 sm:h-10 sm:w-10 sm:text-[14px]">
+                  04
+                </div>
+                <div class="h-px flex-1 bg-[var(--g-rule-soft)] sm:hidden" aria-hidden="true"></div>
               </div>
-              <div class="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-12">
+              <div class="grid grid-cols-1 items-start gap-5 sm:gap-8 lg:grid-cols-12 lg:gap-12">
                 <div class="min-w-0 lg:col-span-5">
-                  <p class="text-[17px] leading-[1.68] text-g-ink-body text-pretty sm:text-[18px]">
+                  <p class="text-[15.5px] leading-[1.66] text-g-ink-body text-pretty sm:text-[18px] sm:leading-[1.68]">
                     Get your synced clip, and tweak if needed. In a few seconds, you get a motion graphic synced to the exact second of your voiceover, with sound design already built in. Need changes? Tweak whatever you want.
                   </p>
                 </div>
 
                 <!-- Step 4 Interactive Visual: Single generated clip synced to Step 2 + Step 3 -->
                 <div class="min-w-0 lg:col-span-7">
-                  <div class="rounded-[18px] border border-[var(--g-rule)] bg-g-paper p-5 sm:p-6">
+                  <div class="rounded-2xl border border-[var(--g-rule)] bg-g-paper p-4 sm:rounded-[18px] sm:p-6">
                     <!-- Selected section & timestamp metadata -->
-                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--g-rule-soft)] pb-3.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--g-rule-soft)] pb-3 sm:pb-3.5">
                       <div class="min-w-0">
-                        <span id="clipSectionTitle" class="block truncate text-[15px] font-medium text-g-ink">The Origin Story</span>
+                        <span id="clipSectionTitle" class="block truncate text-[14.5px] font-medium text-g-ink sm:text-[15px]">The Origin Story</span>
                         <span id="clipStyleMeta" class="text-[12px] text-g-ink-muted">Style: Vox</span>
                       </div>
-                      <span id="clipTimestampBadge" class="rounded-full border border-[var(--g-rule)] bg-g-cream-light px-3 py-1 text-[12px] font-medium text-g-ink tabular-nums">
+                      <span id="clipTimestampBadge" class="shrink-0 rounded-full border border-[var(--g-rule)] bg-g-cream-light px-2.5 py-1 text-[11.5px] font-medium text-g-ink tabular-nums sm:px-3 sm:text-[12px]">
                         00:14 - 00:38
                       </span>
                     </div>
 
                     <!-- Clean 16:9 Motion Graphic Stage (No audio waveform or voiceover track inside Gamana) -->
-                    <div class="mt-4 flex aspect-[16/9] w-full flex-col justify-between rounded-xl border border-[var(--g-rule)] bg-g-blue-deep p-5 text-g-white sm:p-6">
-                      <div class="flex items-center justify-between gap-2 text-[12px]">
-                        <span id="clipStyleBadgeStage" class="rounded-full border border-[rgba(255,248,236,0.3)] px-2.5 py-0.5 text-g-white-muted">
+                    <div class="mt-3.5 flex aspect-[16/9] w-full flex-col justify-between rounded-xl border border-[var(--g-rule)] bg-g-blue-deep p-3.5 text-g-white sm:mt-4 sm:p-6">
+                      <div class="flex items-center justify-between gap-2 text-[11px] sm:text-[12px]">
+                        <span id="clipStyleBadgeStage" class="rounded-full border border-[rgba(255,248,236,0.3)] px-2 py-0.5 text-g-white-muted sm:px-2.5">
                           Vox
                         </span>
                         <span class="opacity-85">Sound design built in</span>
                       </div>
 
-                      <div class="my-auto py-2">
-                        <p id="clipStageCaption" class="font-editorial text-[26px] leading-[1.1] sm:text-[34px]">
+                      <div class="my-auto py-1 sm:py-2">
+                        <p id="clipStageCaption" class="truncate font-editorial text-[21px] leading-[1.1] sm:text-[34px]">
                           The Origin Story
                         </p>
-                        <div class="mt-3.5 flex items-end gap-2.5">
-                          <div class="h-6 w-8 rounded-t bg-g-cream-light/45"></div>
-                          <div class="h-10 w-8 rounded-t bg-g-cream-light/70"></div>
-                          <div class="h-14 w-8 rounded-t bg-g-cream-light"></div>
+                        <div class="mt-2 flex items-end gap-2 sm:mt-3.5 sm:gap-2.5">
+                          <div class="h-4 w-6 rounded-t bg-g-cream-light/45 sm:h-6 sm:w-8"></div>
+                          <div class="h-7 w-6 rounded-t bg-g-cream-light/70 sm:h-10 sm:w-8"></div>
+                          <div class="h-10 w-6 rounded-t bg-g-cream-light sm:h-14 sm:w-8"></div>
                         </div>
                       </div>
 
-                      <div class="flex items-center justify-between text-[12px] tabular-nums opacity-85">
-                        <span id="clipRangeBottom">Synced: 00:14 to 00:38</span>
-                        <span>Individual clip</span>
+                      <div class="flex items-center justify-between gap-2 text-[11px] tabular-nums opacity-85 sm:text-[12px]">
+                        <span id="clipRangeBottom" class="truncate">Synced: 00:14 to 00:38</span>
+                        <span class="shrink-0">Individual clip</span>
                       </div>
                     </div>
 
                     <!-- ONLY TWO BUTTONS: Edit (no-op) and Download Clip -->
-                    <div class="mt-4 flex flex-wrap items-center justify-end gap-3">
-                      <span id="downloadFeedback" class="mr-auto text-[13px] font-medium text-g-ink" aria-live="polite"></span>
+                    <div class="mt-3.5 flex flex-col gap-2.5 sm:mt-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end sm:gap-3">
+                      <span id="downloadFeedback" class="empty:hidden text-[13px] font-medium text-g-ink sm:mr-auto sm:empty:inline" aria-live="polite"></span>
 
-                      <button
-                        type="button"
-                        class="inline-flex min-h-[44px] items-center justify-center rounded-full border border-g-ink bg-g-paper px-6 text-[13.5px] font-medium text-g-ink transition-colors hover:bg-g-cream-light/60"
-                      >
-                        Edit
-                      </button>
+                      <div class="grid grid-cols-2 gap-2.5 sm:flex sm:items-center sm:gap-3">
+                        <button
+                          type="button"
+                          class="inline-flex min-h-[44px] items-center justify-center rounded-full border border-g-ink bg-g-paper px-4 text-[13.5px] font-medium text-g-ink transition-colors hover:bg-g-cream-light/60 active:scale-[0.98] sm:px-6"
+                        >
+                          Edit
+                        </button>
 
-                      <button
-                        id="downloadClipBtn"
-                        type="button"
-                        class="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-g-blue px-6 text-[13.5px] font-medium text-g-white transition-opacity hover:opacity-90"
-                      >
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                          <polyline points="7 10 12 15 17 10" />
-                          <line x1="12" y1="15" x2="12" y2="3" />
-                        </svg>
-                        <span>Download Clip</span>
-                      </button>
+                        <button
+                          id="downloadClipBtn"
+                          type="button"
+                          class="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full bg-g-blue px-4 text-[13.5px] font-medium text-g-white transition-opacity hover:opacity-90 active:scale-[0.98] sm:gap-2 sm:px-6"
+                        >
+                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                            <polyline points="7 10 12 15 17 10" />
+                            <line x1="12" y1="15" x2="12" y2="3" />
+                          </svg>
+                          <span>Download Clip</span>
+                        </button>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -947,10 +1014,10 @@
         </div>
 
         <!-- Concluding Strip AFTER Gamana: Creator's Normal Video Editor -->
-        <div class="mt-14 rounded-2xl border border-[var(--g-rule)] bg-g-cream-light/80 p-5 sm:mt-16 sm:p-6">
-          <div class="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+        <div class="mt-10 rounded-2xl border border-[var(--g-rule)] bg-g-cream-light/80 p-4 sm:mt-16 sm:p-6">
+          <div class="flex flex-col gap-4 sm:gap-5 lg:flex-row lg:items-center lg:justify-between">
             <div class="max-w-[44ch]">
-              <span class="text-[12px] font-medium uppercase tracking-[0.06em] text-g-ink-muted">
+              <span class="text-[11.5px] font-medium uppercase tracking-[0.06em] text-g-ink-muted sm:text-[12px]">
                 After Gamana (in your normal video editor)
               </span>
               <p class="mt-1.5 text-[14px] leading-[1.55] text-g-ink-body">
@@ -960,24 +1027,24 @@
 
             <!-- External editor timeline illustration -->
             <div class="min-w-0 flex-1 lg:max-w-[520px]">
-              <div class="rounded-xl border border-[var(--g-rule)] bg-g-paper p-3.5 tabular-nums">
+              <div class="rounded-xl border border-[var(--g-rule)] bg-g-paper p-3 tabular-nums sm:p-3.5">
                 <div class="mb-2 flex justify-between text-[11px] text-g-ink-muted">
                   <span>00:00</span>
                   <span>00:14</span>
                   <span>00:38</span>
                   <span>01:12</span>
                 </div>
-                <div class="grid grid-cols-12 gap-1.5">
+                <div class="grid grid-cols-12 gap-1 sm:gap-1.5">
                   <div class="col-span-3 h-7 rounded bg-g-cream-dark/60"></div>
-                  <div class="col-span-4 flex h-7 items-center justify-center rounded bg-g-blue text-[11px] font-medium text-g-white">
+                  <div class="col-span-4 flex h-7 items-center justify-center whitespace-nowrap rounded bg-g-blue px-1 text-[10.5px] font-medium text-g-white sm:text-[11px]">
                     Clip 01
                   </div>
                   <div class="col-span-2 h-7 rounded bg-g-cream-dark/60"></div>
-                  <div class="col-span-3 flex h-7 items-center justify-center rounded bg-g-blue/85 text-[11px] font-medium text-g-white">
+                  <div class="col-span-3 flex h-7 items-center justify-center whitespace-nowrap rounded bg-g-blue/85 px-1 text-[10.5px] font-medium text-g-white sm:text-[11px]">
                     Clip 02
                   </div>
                 </div>
-                <div class="mt-1.5 flex h-6 items-center rounded border border-[var(--g-rule-soft)] bg-g-cream-light px-2.5 text-[11px] text-g-ink-muted">
+                <div class="mt-1.5 flex min-h-[28px] items-center rounded border border-[var(--g-rule-soft)] bg-g-cream-light px-2.5 py-1 text-[11px] leading-snug text-g-ink-muted">
                   Original talking-head footage and voiceover (your normal editor)
                 </div>
               </div>
@@ -991,9 +1058,9 @@
          SECTION 5: From a raw transcript to this. Zero After Effects. Zero keyframes.
          Wide 16:9 Rounded Horizontal Video Carousel (Clean, HD hints, NO Drive links)
          =================================================================== -->
-    <section id="examples" class="w-full border-t border-[var(--g-rule)] bg-g-cream py-20 sm:py-28 lg:py-36">
-      <div class="mx-auto max-w-[1360px] px-5 sm:px-8 lg:px-14">
-        <div class="mx-auto max-w-[820px] text-center">
+    <section id="examples" class="w-full border-t border-[var(--g-rule)] bg-g-cream py-12 sm:py-24 lg:py-36">
+      <div class="mx-auto max-w-[1360px] px-4 sm:px-8 lg:px-14">
+        <div class="mx-auto max-w-[820px] text-left sm:text-center">
           <h2 class="section-heading font-normal text-g-ink text-balance">
             From a raw transcript to this. Zero After Effects. Zero keyframes.
           </h2>
@@ -1006,10 +1073,10 @@
           aria-roledescription="carousel"
           aria-label="Gamana example videos"
           tabindex="0"
-          class="mx-auto mt-12 max-w-[1040px] sm:mt-16"
+          class="mx-auto mt-8 max-w-[1040px] sm:mt-14 lg:mt-16"
         >
           <!-- Viewport Frame -->
-          <div class="overflow-hidden rounded-[20px] border border-[var(--g-rule)] bg-g-blue-deep">
+          <div class="carousel-viewport overflow-hidden rounded-2xl border border-[var(--g-rule)] bg-g-blue-deep sm:rounded-[20px]">
             <div id="carouselTrack" class="carousel-track">
               <!-- Video 1 -->
               <div class="carousel-slide">
@@ -1053,13 +1120,13 @@
           </div>
 
           <!-- Clean Centered Carousel Controls, Pagination Dots, and Counter -->
-          <div class="mt-6 flex items-center justify-between gap-4">
-            <div class="flex items-center gap-2.5">
+          <div class="mt-4 flex items-center justify-between gap-3 sm:mt-6 sm:gap-4">
+            <div class="flex items-center gap-2 sm:gap-2.5">
               <button
                 id="prevVideoBtn"
                 type="button"
                 aria-label="Previous video"
-                class="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--g-rule)] bg-g-paper text-g-ink transition-colors hover:bg-g-blue hover:text-g-white"
+                class="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--g-rule)] bg-g-paper text-g-ink transition-colors hover:bg-g-blue hover:text-g-white active:scale-95"
               >
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <line x1="19" y1="12" x2="5" y2="12" />
@@ -1070,7 +1137,7 @@
                 id="nextVideoBtn"
                 type="button"
                 aria-label="Next video"
-                class="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--g-rule)] bg-g-paper text-g-ink transition-colors hover:bg-g-blue hover:text-g-white"
+                class="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--g-rule)] bg-g-paper text-g-ink transition-colors hover:bg-g-blue hover:text-g-white active:scale-95"
               >
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <line x1="5" y1="12" x2="19" y2="12" />
@@ -1079,13 +1146,19 @@
               </button>
             </div>
 
-            <div class="flex items-center gap-2" role="tablist" aria-label="Choose example video">
-              <button type="button" role="tab" aria-selected="true" aria-label="Watch video 1" data-slide="0" class="carousel-dot h-2.5 w-7 rounded-full bg-g-blue transition-all"></button>
-              <button type="button" role="tab" aria-selected="false" aria-label="Watch video 2" data-slide="1" class="carousel-dot h-2.5 w-2.5 rounded-full bg-g-ink/25 transition-all hover:bg-g-ink/50"></button>
-              <button type="button" role="tab" aria-selected="false" aria-label="Watch video 3" data-slide="2" class="carousel-dot h-2.5 w-2.5 rounded-full bg-g-ink/25 transition-all hover:bg-g-ink/50"></button>
+            <div class="flex items-center" role="tablist" aria-label="Choose example video">
+              <button type="button" role="tab" aria-selected="true" aria-label="Watch video 1" data-slide="0" class="carousel-dot inline-flex h-11 items-center justify-center px-1.5">
+                <span class="dot-pill h-2.5 w-7 rounded-full bg-g-blue transition-all"></span>
+              </button>
+              <button type="button" role="tab" aria-selected="false" aria-label="Watch video 2" data-slide="1" class="carousel-dot inline-flex h-11 items-center justify-center px-1.5">
+                <span class="dot-pill h-2.5 w-2.5 rounded-full bg-g-ink/25 transition-all hover:bg-g-ink/50"></span>
+              </button>
+              <button type="button" role="tab" aria-selected="false" aria-label="Watch video 3" data-slide="2" class="carousel-dot inline-flex h-11 items-center justify-center px-1.5">
+                <span class="dot-pill h-2.5 w-2.5 rounded-full bg-g-ink/25 transition-all hover:bg-g-ink/50"></span>
+              </button>
             </div>
 
-            <span id="videoCounter" class="text-[14px] font-medium text-g-ink tabular-nums">01 / 03</span>
+            <span id="videoCounter" class="text-[13.5px] font-medium text-g-ink tabular-nums sm:text-[14px]">01 / 03</span>
           </div>
         </div>
       </div>
@@ -1095,52 +1168,52 @@
          SECTION 6: What we do not offer
          Calm three-column editorial layout with restrained line icons
          =================================================================== -->
-    <section id="boundaries" class="w-full border-t border-[var(--g-rule)] bg-g-cream py-20 sm:py-28 lg:py-36">
-      <div class="mx-auto max-w-[1360px] px-5 sm:px-8 lg:px-14">
+    <section id="boundaries" class="w-full border-t border-[var(--g-rule)] bg-g-cream py-12 sm:py-24 lg:py-36">
+      <div class="mx-auto max-w-[1360px] px-4 sm:px-8 lg:px-14">
         <div class="max-w-[680px]">
           <h2 class="section-heading font-normal text-g-ink">What we do not offer</h2>
         </div>
 
-        <div class="mt-12 grid grid-cols-1 gap-10 border-t border-[var(--g-rule)] pt-10 md:grid-cols-3 md:gap-0 md:divide-x md:divide-[var(--g-rule)] sm:mt-16 sm:pt-12">
+        <div class="mt-8 grid grid-cols-1 divide-y divide-[var(--g-rule-soft)] border-t border-[var(--g-rule)] pt-2 md:mt-16 md:grid-cols-3 md:divide-x md:divide-y-0 md:divide-[var(--g-rule)] md:pt-12">
           <!-- Boundary 1 -->
-          <div class="min-w-0 md:pr-8 lg:pr-10">
-            <div class="mb-5 text-g-ink" aria-hidden="true">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <div class="min-w-0 py-6 md:py-0 md:pr-8 lg:pr-10">
+            <div class="mb-3.5 text-g-ink sm:mb-5" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="sm:h-6 sm:w-6">
                 <rect x="2" y="4" width="20" height="16" rx="2" />
                 <line x1="7" y1="4" x2="7" y2="20" />
                 <line x1="17" y1="4" x2="17" y2="20" />
                 <line x1="2" y1="12" x2="22" y2="12" />
               </svg>
             </div>
-            <p class="text-[17px] leading-[1.65] text-g-ink-body text-pretty">
+            <p class="text-[15.5px] leading-[1.65] text-g-ink-body text-pretty sm:text-[17px]">
               1. You still finish your final edit in your normal video editor.
             </p>
           </div>
 
           <!-- Boundary 2 -->
-          <div class="min-w-0 border-t border-[var(--g-rule-soft)] pt-8 md:border-t-0 md:px-8 md:pt-0 lg:px-10">
-            <div class="mb-5 text-g-ink" aria-hidden="true">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <div class="min-w-0 py-6 md:px-8 md:py-0 lg:px-10">
+            <div class="mb-3.5 text-g-ink sm:mb-5" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="sm:h-6 sm:w-6">
                 <polyline points="16 18 22 12 16 6" />
                 <polyline points="8 6 2 12 8 18" />
                 <line x1="14" y1="4" x2="10" y2="20" />
               </svg>
             </div>
-            <p class="text-[17px] leading-[1.65] text-g-ink-body text-pretty">
+            <p class="text-[15.5px] leading-[1.65] text-g-ink-body text-pretty sm:text-[17px]">
               2. We do not make AI fantasy videos, like a red dragon flying in the sky. This is strictly code-based motion graphics.
             </p>
           </div>
 
           <!-- Boundary 3 -->
-          <div class="min-w-0 border-t border-[var(--g-rule-soft)] pt-8 md:border-t-0 md:pl-8 md:pt-0 lg:pl-10">
-            <div class="mb-5 text-g-ink" aria-hidden="true">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <div class="min-w-0 pt-6 pb-2 md:py-0 md:pl-8 lg:pl-10">
+            <div class="mb-3.5 text-g-ink sm:mb-5" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="sm:h-6 sm:w-6">
                 <rect x="3" y="3" width="18" height="18" rx="2" />
                 <circle cx="8.5" cy="8.5" r="1.5" />
                 <polyline points="21 15 16 10 5 21" />
               </svg>
             </div>
-            <p class="text-[17px] leading-[1.65] text-g-ink-body text-pretty">
+            <p class="text-[15.5px] leading-[1.65] text-g-ink-body text-pretty sm:text-[17px]">
               3. We do not fetch logos or images for you. If your video needs a UPI logo or a photo, you upload those files yourself.
             </p>
           </div>
@@ -1152,41 +1225,41 @@
          SECTION 7: Personal story
          Pure editorial typography on warm cream (No founder photo)
          =================================================================== -->
-    <section id="story" class="w-full border-t border-[var(--g-rule)] bg-g-cream py-20 sm:py-28 lg:py-36">
-      <div class="mx-auto max-w-[1360px] px-5 sm:px-8 lg:px-14">
-        <div class="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
+    <section id="story" class="w-full border-t border-[var(--g-rule)] bg-g-cream py-12 sm:py-24 lg:py-36">
+      <div class="mx-auto max-w-[1360px] px-4 sm:px-8 lg:px-14">
+        <div class="grid grid-cols-1 gap-6 sm:gap-10 lg:grid-cols-12 lg:gap-12">
           <!-- Left Heading Column -->
           <div class="min-w-0 lg:col-span-5">
             <h2 class="section-heading font-normal text-g-ink">Personal story</h2>
-            <div class="mt-6 h-[2px] w-12 bg-g-ink/70" aria-hidden="true"></div>
+            <div class="mt-4 h-[2px] w-10 bg-g-ink/70 sm:mt-6 sm:w-12" aria-hidden="true"></div>
           </div>
 
           <!-- Right Editorial Story Column -->
           <div class="min-w-0 max-w-[60ch] lg:col-span-7">
-            <p class="text-[17px] leading-[1.68] text-g-ink-body text-pretty sm:text-[18px]">
+            <p class="text-[15.5px] leading-[1.66] text-g-ink-body text-pretty sm:text-[18px] sm:leading-[1.68]">
               Until a few days ago, I thought I had to pick just one of these three paths:
             </p>
 
             <!-- Three Numbered Paths with Hairline Dividers -->
-            <ol class="mt-6 divide-y divide-[var(--g-rule)] border-y border-[var(--g-rule)] tabular-nums">
-              <li class="py-4 text-[17px] leading-[1.6] text-g-ink-body sm:text-[18px]">
+            <ol class="mt-5 divide-y divide-[var(--g-rule)] border-y border-[var(--g-rule)] tabular-nums sm:mt-6">
+              <li class="py-3.5 text-[15.5px] leading-[1.58] text-g-ink-body sm:py-4 sm:text-[18px] sm:leading-[1.6]">
                 1. Find a tech co-founder to handle the code while I handle the rest.
               </li>
-              <li class="py-4 text-[17px] leading-[1.6] text-g-ink-body sm:text-[18px]">
+              <li class="py-3.5 text-[15.5px] leading-[1.58] text-g-ink-body sm:py-4 sm:text-[18px] sm:leading-[1.6]">
                 2. Learn AI engineering skills and build as much as I can myself.
               </li>
-              <li class="py-4 text-[17px] leading-[1.6] text-g-ink-body sm:text-[18px]">
+              <li class="py-3.5 text-[15.5px] leading-[1.58] text-g-ink-body sm:py-4 sm:text-[18px] sm:leading-[1.6]">
                 3. Stop procrastinating and finally become a content creator.
               </li>
             </ol>
 
             <!-- Turning Point Pull Line -->
-            <p class="mt-8 font-editorial text-[28px] leading-[1.22] text-g-ink text-pretty sm:text-[34px]">
+            <p class="mt-6 font-editorial text-[25px] leading-[1.24] text-g-ink text-pretty sm:mt-8 sm:text-[34px] sm:leading-[1.22]">
               Then a single thought hit me: I do not have to pick one. I can do all three at the same time.
             </p>
 
             <!-- Founder Context -->
-            <p class="mt-8 border-t border-[var(--g-rule)] pt-8 text-[17px] leading-[1.7] text-g-ink-body text-pretty sm:text-[18px]">
+            <p class="mt-6 border-t border-[var(--g-rule)] pt-6 text-[15.5px] leading-[1.68] text-g-ink-body text-pretty sm:mt-8 sm:pt-8 sm:text-[18px] sm:leading-[1.7]">
               Quick context on who I am: my name is Jangaiah Nethula. I worked as a YouTube thumbnail designer for 1.5 years. I am starting from scratch with no team, no big budget, and no coding background.
             </p>
           </div>
@@ -1201,10 +1274,10 @@
        Full-width cobalt block with warm cream CTA and flowing ribbon waves
        ===================================================================== -->
   <footer id="waitlist" class="cobalt-grain on-blue relative w-full overflow-hidden">
-    <div class="relative z-10 mx-auto max-w-[1360px] px-5 pt-24 pb-10 sm:px-8 sm:pt-32 lg:px-14 lg:pt-36">
+    <div class="relative z-10 mx-auto max-w-[1360px] px-4 pt-16 pb-8 sm:px-8 sm:pt-28 sm:pb-10 lg:px-14 lg:pt-36">
       <div class="mx-auto max-w-[720px] text-center">
-        <div class="mb-7 flex justify-center text-g-white" aria-hidden="true">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+        <div class="mb-5 flex justify-center text-g-white sm:mb-7" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" class="sm:h-6 sm:w-6">
             <path d="M12 2L14.2 9.8L22 12L14.2 14.2L12 22L9.8 14.2L2 12L9.8 9.8L12 2Z" fill="currentColor" />
           </svg>
         </div>
@@ -1213,12 +1286,12 @@
           Join the Gamana waitlist
         </h2>
 
-        <div class="mt-9 flex justify-center">
+        <div class="mt-7 flex justify-center sm:mt-9">
           <a
             href="https://tally.so/r/jelJB4"
             target="_blank"
             rel="noopener noreferrer"
-            class="inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-full bg-g-cream px-8 text-[15px] font-medium text-g-blue-deep transition-all hover:-translate-y-0.5 hover:bg-g-white"
+            class="inline-flex min-h-[52px] w-full max-w-[320px] items-center justify-center gap-2.5 rounded-full bg-g-cream px-7 text-[15px] font-medium text-g-blue-deep transition-all hover:-translate-y-0.5 hover:bg-g-white active:scale-[0.98] sm:w-auto sm:max-w-none sm:px-8"
           >
             <span>Join the Gamana waitlist</span>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1230,7 +1303,7 @@
       </div>
 
       <!-- Quiet Minimal Footer Navigation Row (Real Page Sections Only) -->
-      <div class="mt-20 flex flex-col items-center justify-between gap-6 border-t border-[var(--g-rule-on-blue)] pt-8 sm:mt-24 sm:flex-row">
+      <div class="mt-14 flex flex-col items-center justify-between gap-4 border-t border-[var(--g-rule-on-blue)] pt-6 sm:mt-24 sm:flex-row sm:gap-6 sm:pt-8">
         <a href="#top" class="inline-flex min-h-[44px] items-center gap-2.5 text-g-white transition-opacity hover:opacity-85">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <circle cx="12" cy="12" r="9.25" stroke="currentColor" stroke-width="1.5" />
@@ -1239,11 +1312,11 @@
           <span class="text-[15px] font-medium tracking-[-0.02em]">Gamana</span>
         </a>
 
-        <nav aria-label="Footer navigation" class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[14px] text-g-white-muted">
-          <a href="#why" class="py-2 transition-colors hover:text-g-white">Why</a>
-          <a href="#what" class="py-2 transition-colors hover:text-g-white">What is Gamana?</a>
-          <a href="#how-it-works" class="py-2 transition-colors hover:text-g-white">How it works</a>
-          <a href="#story" class="py-2 transition-colors hover:text-g-white">Personal story</a>
+        <nav aria-label="Footer navigation" class="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-[14px] text-g-white-muted sm:gap-x-6">
+          <a href="#why" class="inline-flex min-h-[44px] items-center transition-colors hover:text-g-white">Why</a>
+          <a href="#what" class="inline-flex min-h-[44px] items-center transition-colors hover:text-g-white">What is Gamana?</a>
+          <a href="#how-it-works" class="inline-flex min-h-[44px] items-center transition-colors hover:text-g-white">How it works</a>
+          <a href="#story" class="inline-flex min-h-[44px] items-center transition-colors hover:text-g-white">Personal story</a>
         </nav>
       </div>
     </div>
@@ -1253,7 +1326,7 @@
       <canvas
         id="footerRibbonCanvas"
         aria-hidden="true"
-        class="block h-[170px] w-full sm:h-[230px] lg:h-[290px]"
+        class="block h-[120px] w-full sm:h-[220px] lg:h-[290px]"
       ></canvas>
     </div>
   </footer>
@@ -1289,6 +1362,7 @@
          ------------------------------------------------------------------- */
       const mobileMenuBtn = document.getElementById('mobileMenuBtn');
       const mobileMenuDrawer = document.getElementById('mobileMenuDrawer');
+      const mobileMenuBackdrop = document.getElementById('mobileMenuBackdrop');
       const menuIconOpen = document.getElementById('menuIconOpen');
       const menuIconClose = document.getElementById('menuIconClose');
 
@@ -1296,6 +1370,7 @@
         mobileMenuBtn.setAttribute('aria-expanded', String(isOpen));
         mobileMenuBtn.setAttribute('aria-label', isOpen ? 'Close navigation menu' : 'Open navigation menu');
         mobileMenuDrawer.classList.toggle('hidden', !isOpen);
+        mobileMenuBackdrop.classList.toggle('hidden', !isOpen);
         menuIconOpen.classList.toggle('hidden', isOpen);
         menuIconClose.classList.toggle('hidden', !isOpen);
       }
@@ -1303,6 +1378,10 @@
       mobileMenuBtn.addEventListener('click', function () {
         const isCurrentlyOpen = mobileMenuBtn.getAttribute('aria-expanded') === 'true';
         setMobileMenuOpen(!isCurrentlyOpen);
+      });
+
+      mobileMenuBackdrop.addEventListener('click', function () {
+        setMobileMenuOpen(false);
       });
 
       document.querySelectorAll('.mobile-nav-link').forEach(function (link) {
@@ -1331,13 +1410,16 @@
         modeSurgicalBtn.setAttribute('aria-pressed', String(isSurgical));
         modeFullBtn.setAttribute('aria-pressed', String(!isSurgical));
 
+        const activeBtnClass = 'min-h-[38px] rounded-lg bg-g-blue px-2 py-1.5 text-center text-[11.5px] font-medium leading-tight text-g-white transition-colors sm:min-h-[36px] sm:rounded-full sm:px-3.5 sm:text-[13px]';
+        const idleBtnClass = 'min-h-[38px] rounded-lg px-2 py-1.5 text-center text-[11.5px] font-medium leading-tight text-g-ink-muted transition-colors hover:text-g-ink sm:min-h-[36px] sm:rounded-full sm:px-3.5 sm:text-[13px]';
+
         if (isSurgical) {
-          modeSurgicalBtn.className = 'min-h-[36px] rounded-full bg-g-blue px-3 text-[12.5px] font-medium text-g-white transition-colors sm:px-3.5 sm:text-[13px]';
-          modeFullBtn.className = 'min-h-[36px] rounded-full px-3 text-[12.5px] font-medium text-g-ink-muted transition-colors hover:text-g-ink sm:px-3.5 sm:text-[13px]';
+          modeSurgicalBtn.className = activeBtnClass;
+          modeFullBtn.className = idleBtnClass;
           codeUpdateCaption.textContent = 'Only lines 4 and 5 updated';
         } else {
-          modeFullBtn.className = 'min-h-[36px] rounded-full bg-g-blue px-3 text-[12.5px] font-medium text-g-white transition-colors sm:px-3.5 sm:text-[13px]';
-          modeSurgicalBtn.className = 'min-h-[36px] rounded-full px-3 text-[12.5px] font-medium text-g-ink-muted transition-colors hover:text-g-ink sm:px-3.5 sm:text-[13px]';
+          modeFullBtn.className = activeBtnClass;
+          modeSurgicalBtn.className = idleBtnClass;
           codeUpdateCaption.textContent = 'All 1,000 lines regenerated from scratch';
         }
 
@@ -1348,13 +1430,13 @@
           const highlight = isSurgical ? (lineNum === 4 || lineNum === 5) : true;
 
           if (highlight) {
-            row.className = 'code-row flex items-center gap-4 rounded-lg border border-g-blue/35 bg-g-blue/10 px-3 py-1.5';
-            numSpan.className = 'w-4 text-right text-[13px] font-medium text-g-ink';
+            row.className = 'code-row flex items-center gap-3 rounded-lg border border-g-blue/35 bg-g-blue/10 px-2.5 py-1.5 sm:gap-4 sm:px-3';
+            numSpan.className = 'w-4 text-right text-[12px] font-medium text-g-ink sm:text-[13px]';
             bar.classList.remove('bg-g-ink/20');
             bar.classList.add('bg-g-blue');
           } else {
-            row.className = 'code-row flex items-center gap-4 rounded-lg border border-transparent px-3 py-1.5';
-            numSpan.className = 'w-4 text-right text-[13px] text-g-ink-muted';
+            row.className = 'code-row flex items-center gap-3 rounded-lg border border-transparent px-2.5 py-1.5 sm:gap-4 sm:px-3';
+            numSpan.className = 'w-4 text-right text-[12px] text-g-ink-muted sm:text-[13px]';
             bar.classList.remove('bg-g-blue');
             bar.classList.add('bg-g-ink/20');
           }
@@ -1382,8 +1464,8 @@
             const active = t === tab;
             t.setAttribute('aria-selected', String(active));
             t.className = active
-              ? 'template-tab min-h-[36px] rounded-full bg-g-blue px-3.5 text-[13px] font-medium text-g-white transition-colors'
-              : 'template-tab min-h-[36px] rounded-full border border-[var(--g-rule)] bg-g-cream-light px-3.5 text-[13px] font-medium text-g-ink-muted transition-colors hover:text-g-ink';
+              ? 'template-tab min-h-[38px] rounded-xl bg-g-blue px-2 py-1.5 text-center text-[11.5px] font-medium leading-tight text-g-white transition-colors sm:min-h-[36px] sm:rounded-full sm:px-3.5 sm:text-[13px]'
+              : 'template-tab min-h-[38px] rounded-xl border border-[var(--g-rule)] bg-g-cream-light px-2 py-1.5 text-center text-[11.5px] font-medium leading-tight text-g-ink-muted transition-colors hover:text-g-ink sm:min-h-[36px] sm:rounded-full sm:px-3.5 sm:text-[13px]';
           });
           Object.keys(tplViews).forEach(function (k) {
             tplViews[k].el.classList.toggle('hidden', k !== key);
@@ -1433,11 +1515,11 @@
           btn.setAttribute('role', 'radio');
           btn.setAttribute('aria-checked', String(isSelected));
           btn.className = isSelected
-            ? 'flex min-h-[50px] w-full items-center justify-between gap-3 rounded-xl border border-g-blue bg-g-blue/[0.07] px-4 py-2.5 text-left transition-colors'
-            : 'flex min-h-[50px] w-full items-center justify-between gap-3 rounded-xl border border-[var(--g-rule-soft)] bg-g-cream-light/40 px-4 py-2.5 text-left transition-colors hover:border-[var(--g-rule)]';
+            ? 'flex min-h-[48px] w-full items-center justify-between gap-2.5 rounded-xl border border-g-blue bg-g-blue/[0.07] px-3 py-2.5 text-left transition-colors sm:min-h-[50px] sm:gap-3 sm:px-4'
+            : 'flex min-h-[48px] w-full items-center justify-between gap-2.5 rounded-xl border border-[var(--g-rule-soft)] bg-g-cream-light/40 px-3 py-2.5 text-left transition-colors hover:border-[var(--g-rule)] sm:min-h-[50px] sm:gap-3 sm:px-4';
 
           const leftWrap = document.createElement('div');
-          leftWrap.className = 'flex min-w-0 items-center gap-3';
+          leftWrap.className = 'flex min-w-0 items-center gap-2.5 sm:gap-3';
 
           const numBadge = document.createElement('span');
           numBadge.className = isSelected
@@ -1447,8 +1529,8 @@
 
           const titleSpan = document.createElement('span');
           titleSpan.className = isSelected
-            ? 'truncate text-[14px] font-medium text-g-ink sm:text-[15px]'
-            : 'truncate text-[14px] text-g-ink-body sm:text-[15px]';
+            ? 'truncate text-[13.5px] font-medium text-g-ink sm:text-[15px]'
+            : 'truncate text-[13.5px] text-g-ink-body sm:text-[15px]';
           titleSpan.textContent = sec.title;
 
           leftWrap.appendChild(numBadge);
@@ -1456,8 +1538,8 @@
 
           const timeSpan = document.createElement('span');
           timeSpan.className = isSelected
-            ? 'shrink-0 text-[12px] font-medium text-g-ink tabular-nums sm:text-[13px]'
-            : 'shrink-0 text-[12px] text-g-ink-muted tabular-nums sm:text-[13px]';
+            ? 'shrink-0 text-[11.5px] font-medium text-g-ink tabular-nums sm:text-[13px]'
+            : 'shrink-0 text-[11.5px] text-g-ink-muted tabular-nums sm:text-[13px]';
           timeSpan.textContent = sec.time;
 
           btn.appendChild(leftWrap);
@@ -1516,6 +1598,9 @@
         syncClipPreview();
       });
 
+      const styleSelectedClass = 'style-option flex flex-row items-center gap-3.5 rounded-xl border border-g-blue bg-g-blue/[0.06] p-3 text-left transition-colors sm:flex-col sm:items-start sm:gap-0 sm:p-3.5';
+      const styleIdleClass = 'style-option flex flex-row items-center gap-3.5 rounded-xl border border-[var(--g-rule)] bg-g-cream-light/35 p-3 text-left transition-colors hover:border-g-ink/50 sm:flex-col sm:items-start sm:gap-0 sm:p-3.5';
+
       styleOptions.forEach(function (option) {
         option.addEventListener('click', function () {
           activeStyleName = option.getAttribute('data-style');
@@ -1523,9 +1608,7 @@
           styleOptions.forEach(function (opt) {
             const selected = opt === option;
             opt.setAttribute('aria-checked', String(selected));
-            opt.className = selected
-              ? 'style-option flex flex-col items-start rounded-xl border border-g-blue bg-g-blue/[0.06] p-3.5 text-left transition-colors'
-              : 'style-option flex flex-col items-start rounded-xl border border-[var(--g-rule)] bg-g-cream-light/35 p-3.5 text-left transition-colors hover:border-g-ink/50';
+            opt.className = selected ? styleSelectedClass : styleIdleClass;
           });
           syncClipPreview();
         });
@@ -1535,7 +1618,7 @@
         if (customStyleInput.value.trim().length > 0) {
           styleOptions.forEach(function (opt) {
             opt.setAttribute('aria-checked', 'false');
-            opt.className = 'style-option flex flex-col items-start rounded-xl border border-[var(--g-rule)] bg-g-cream-light/35 p-3.5 text-left transition-colors hover:border-g-ink/50';
+            opt.className = styleIdleClass;
           });
         }
         syncClipPreview();
@@ -1573,10 +1656,13 @@
 
         carouselDots.forEach(function (dot, i) {
           const isActive = i === currentSlide;
+          const pill = dot.querySelector('.dot-pill');
           dot.setAttribute('aria-selected', String(isActive));
-          dot.className = isActive
-            ? 'carousel-dot h-2.5 w-7 rounded-full bg-g-blue transition-all'
-            : 'carousel-dot h-2.5 w-2.5 rounded-full bg-g-ink/25 transition-all hover:bg-g-ink/50';
+          if (pill) {
+            pill.className = isActive
+              ? 'dot-pill h-2.5 w-7 rounded-full bg-g-blue transition-all'
+              : 'dot-pill h-2.5 w-2.5 rounded-full bg-g-ink/25 transition-all hover:bg-g-ink/50';
+          }
         });
       }
 
