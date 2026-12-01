@@ -1056,7 +1056,7 @@
 
     <!-- ===================================================================
          SECTION 5: From a raw transcript to this. Zero After Effects. Zero keyframes.
-         Wide 16:9 Rounded Horizontal Video Carousel (Clean, HD hints, NO Drive links)
+         Wide 16:9 Rounded Horizontal Video Carousel (Native HTML5 MP4 Players)
          =================================================================== -->
     <section id="examples" class="w-full border-t border-[var(--g-rule)] bg-g-cream py-12 sm:py-24 lg:py-36">
       <div class="mx-auto max-w-[1360px] px-4 sm:px-8 lg:px-14">
@@ -1081,39 +1081,45 @@
               <!-- Video 1 -->
               <div class="carousel-slide">
                 <div class="relative aspect-[16/9] w-full bg-g-blue-deep">
-                  <iframe
-                    src="https://drive.google.com/file/d/1lL3ZSg-yfo5Q5D5zEb6Uf-Rh9zTv_q4H/preview?vq=hd1080&hd=1"
-                    title="Gamana example video 1"
-                    allow="autoplay; fullscreen; picture-in-picture"
-                    allowfullscreen
-                    class="h-full w-full border-0"
-                  ></iframe>
+                  <video
+                    class="carousel-video h-full w-full bg-g-blue-deep object-contain"
+                    controls
+                    playsinline
+                    preload="metadata"
+                    aria-label="Gamana example video 1"
+                  >
+                    <source src="https://res.cloudinary.com/ak7gh3j0/video/upload/v1796086394/NVIDIA_show.mp4" type="video/mp4" />
+                  </video>
                 </div>
               </div>
 
               <!-- Video 2 -->
               <div class="carousel-slide">
                 <div class="relative aspect-[16/9] w-full bg-g-blue-deep">
-                  <iframe
-                    src="https://drive.google.com/file/d/1VgjY1StzYkUeStOwC65UC1DvtqBliuIM/preview?vq=hd1080&hd=1"
-                    title="Gamana example video 2"
-                    allow="autoplay; fullscreen; picture-in-picture"
-                    allowfullscreen
-                    class="h-full w-full border-0"
-                  ></iframe>
+                  <video
+                    class="carousel-video h-full w-full bg-g-blue-deep object-contain"
+                    controls
+                    playsinline
+                    preload="metadata"
+                    aria-label="Gamana example video 2"
+                  >
+                    <source src="https://res.cloudinary.com/ak7gh3j0/video/upload/v1796086714/UPI_architecture.mp4" type="video/mp4" />
+                  </video>
                 </div>
               </div>
 
               <!-- Video 3 -->
               <div class="carousel-slide">
                 <div class="relative aspect-[16/9] w-full bg-g-blue-deep">
-                  <iframe
-                    src="https://drive.google.com/file/d/1IfIXS1fYMq1DYXPYaexeyuSiVdfSGuuY/preview?vq=hd1080&hd=1"
-                    title="Gamana example video 3"
-                    allow="autoplay; fullscreen; picture-in-picture"
-                    allowfullscreen
-                    class="h-full w-full border-0"
-                  ></iframe>
+                  <video
+                    class="carousel-video h-full w-full bg-g-blue-deep object-contain"
+                    controls
+                    playsinline
+                    preload="metadata"
+                    aria-label="Gamana example video 3"
+                  >
+                    <source src="https://res.cloudinary.com/ak7gh3j0/video/upload/v1796086807/demonetize.mp4" type="video/mp4" />
+                  </video>
                 </div>
               </div>
             </div>
@@ -1637,7 +1643,7 @@
       syncClipPreview();
 
       /* -------------------------------------------------------------------
-         6. HORIZONTAL 16:9 VIDEO CAROUSEL (TOUCH SWIPE, KEYS, CONTROLS)
+         6. HORIZONTAL 16:9 VIDEO CAROUSEL (SINGLE-PLAYBACK, SWIPE, KEYS)
          ------------------------------------------------------------------- */
       const totalSlides = 3;
       let currentSlide = 0;
@@ -1647,10 +1653,29 @@
       const prevVideoBtn = document.getElementById('prevVideoBtn');
       const nextVideoBtn = document.getElementById('nextVideoBtn');
       const carouselDots = document.querySelectorAll('.carousel-dot');
+      const carouselVideos = document.querySelectorAll('.carousel-video');
       const videoCounter = document.getElementById('videoCounter');
 
+      function pauseAllVideos(exceptVideo) {
+        carouselVideos.forEach(function (video) {
+          if (video !== exceptVideo && !video.paused) {
+            video.pause();
+          }
+        });
+      }
+
+      carouselVideos.forEach(function (video) {
+        video.addEventListener('play', function () {
+          pauseAllVideos(video);
+        });
+      });
+
       function goToSlide(index) {
-        currentSlide = (index + totalSlides) % totalSlides;
+        const nextSlide = (index + totalSlides) % totalSlides;
+        if (nextSlide !== currentSlide) {
+          pauseAllVideos(null);
+        }
+        currentSlide = nextSlide;
         carouselTrack.style.transform = 'translateX(-' + (currentSlide * 100) + '%)';
         videoCounter.textContent = '0' + (currentSlide + 1) + ' / 0' + totalSlides;
 
@@ -1687,15 +1712,25 @@
 
       let touchStartX = 0;
       let touchStartY = 0;
+      let ignoreSwipe = false;
 
       carouselEl.addEventListener('touchstart', function (event) {
         if (event.touches.length !== 1) return;
+        ignoreSwipe = false;
+        const target = event.target;
+        if (target && target.tagName === 'VIDEO') {
+          const rect = target.getBoundingClientRect();
+          if (event.touches[0].clientY > rect.bottom - 56) {
+            ignoreSwipe = true;
+            return;
+          }
+        }
         touchStartX = event.touches[0].clientX;
         touchStartY = event.touches[0].clientY;
       }, { passive: true });
 
       carouselEl.addEventListener('touchend', function (event) {
-        if (event.changedTouches.length !== 1) return;
+        if (ignoreSwipe || event.changedTouches.length !== 1) return;
         const deltaX = event.changedTouches[0].clientX - touchStartX;
         const deltaY = event.changedTouches[0].clientY - touchStartY;
         if (Math.abs(deltaX) > 48 && Math.abs(deltaX) > Math.abs(deltaY) * 1.2) {
